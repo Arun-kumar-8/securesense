@@ -14,7 +14,146 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      alerts: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          risk_level: string
+          scan_id: string | null
+          source: string
+          summary: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          risk_level: string
+          scan_id?: string | null
+          source: string
+          summary: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          risk_level?: string
+          scan_id?: string | null
+          source?: string
+          summary?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerts_scan_id_fkey"
+            columns: ["scan_id"]
+            isOneToOne: false
+            referencedRelation: "scans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          onboarded: boolean
+          protection: Json
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+          onboarded?: boolean
+          protection?: Json
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          onboarded?: boolean
+          protection?: Json
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          amount: number | null
+          category: string
+          created_at: string
+          description: string
+          id: string
+          status: string
+          target: string | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          category: string
+          created_at?: string
+          description: string
+          id?: string
+          status?: string
+          target?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          status?: string
+          target?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scans: {
+        Row: {
+          confidence: number
+          created_at: string
+          id: string
+          input: string
+          result: Json
+          risk_level: string
+          risk_score: number
+          scan_type: string
+          threat_category: string
+          user_id: string
+        }
+        Insert: {
+          confidence: number
+          created_at?: string
+          id?: string
+          input: string
+          result: Json
+          risk_level: string
+          risk_score: number
+          scan_type: string
+          threat_category: string
+          user_id: string
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          id?: string
+          input?: string
+          result?: Json
+          risk_level?: string
+          risk_score?: number
+          scan_type?: string
+          threat_category?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -1,0 +1,11 @@
+{
+  "name": "SecureSense",
+  "short_name": "SecureSense",
+  "description": "A Digital Deception Shield Powered by Credible AI",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0F1E",
+  "theme_color": "#0A0F1E",
+  "icons": [{ "src": "/favicon.ico", "sizes": "64x64", "type": "image/x-icon" }]
+}

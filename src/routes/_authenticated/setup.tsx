@@ -35,7 +35,7 @@ function Setup() {
 
   async function save() {
     const { error } = await supabase.from("profiles").update({ protection: prefs, onboarded: true }).eq("id", profile!.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries({ queryKey: ["profile"] });
     toast.success("Protection settings saved");
     navigate({ to: "/dashboard" });

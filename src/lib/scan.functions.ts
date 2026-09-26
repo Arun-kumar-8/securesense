@@ -60,7 +60,7 @@ const TOOL = {
 };
 
 async function runAI(type: string, content: string, image: string | undefined, local: ReturnType<typeof localCheck>, similar: ReturnType<typeof retrieveSimilar>): Promise<AIResult | null> {
-  const key = process.env.LOVABLE_API_KEY;
+  const key = process.env['LOVABLE_API_KEY'];
   if (!key) return null;
   const sys = `You are SecureSense, a multi-agent scam detection engine. Act as these agents: Communication Analysis (urgency, fear, OTP/credential requests, payment pressure, impersonation), Website Trust (domains, HTTPS, lookalikes, brand impersonation), APK Trust (permissions, developer, dangerous combos), Threat Intelligence (known scam patterns and indicators), RAG Knowledge (compare against provided verified scam cases). Only include agents relevant to the input. Then act as the Risk & Explainability agent: produce a calibrated 0-100 score (0-19 safe, 20-39 low, 40-64 medium, 65-84 high, 85-100 critical). Be fair: ordinary legitimate content must score low. Write for non-technical users.`;
   const ctx = `Scan type: ${type}

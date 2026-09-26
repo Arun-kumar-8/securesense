@@ -33,14 +33,14 @@ function Report() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (description.trim().length < 10) return toast.error("Please describe what happened (at least 10 characters).");
+    if (description.trim().length < 10) { toast.error("Please describe what happened (at least 10 characters)."); return; }
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("reports").insert({
       user_id: u.user!.id, category, target: target.slice(0, 500) || null, description: description.slice(0, 4000), amount: amount ? Number(amount) : null,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Report submitted. Thank you for helping others stay safe.");
     setDescription(""); setTarget(""); setAmount("");
     qc.invalidateQueries({ queryKey: ["reports"] });

@@ -33,7 +33,7 @@ function ScanInput() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    if (!busy) return;
+    if (!busy) return undefined;
     setStep(0);
     const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1400);
     return () => clearInterval(t);
@@ -41,15 +41,15 @@ function ScanInput() {
 
   function onFile(f?: File) {
     if (!f) return;
-    if (!f.type.startsWith("image/")) return toast.error("Please choose an image file.");
-    if (f.size > 5 * 1024 * 1024) return toast.error("Image must be under 5 MB.");
+    if (!f.type.startsWith("image/")) { toast.error("Please choose an image file."); return; }
+    if (f.size > 5 * 1024 * 1024) { toast.error("Image must be under 5 MB."); return; }
     const r = new FileReader();
     r.onload = () => setImage(r.result as string);
     r.readAsDataURL(f);
   }
 
   async function submit() {
-    if (type === "screenshot" ? !image : !content.trim()) return toast.error("Please add something to check.");
+    if (type === "screenshot" ? !image : !content.trim()) { toast.error("Please add something to check."); return; }
     setBusy(true);
     try {
       const { id } = await scan({ data: { type, content, image } });

@@ -88,3 +88,19 @@
   :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
 
 }
+
+[data-theme="dark"] {
+  --background: #0A0F1E; --foreground: #F1F5F9; --card: #111827; --card-foreground: #F1F5F9;
+  --popover: #111827; --popover-foreground: #F1F5F9; --primary: #3B82F6; --primary-hover: #2563EB;
+  --secondary: #1F2937; --secondary-foreground: #F1F5F9; --muted: #1F2937; --muted-foreground: #94A3B8;
+  --accent: #1E293B; --accent-foreground: #93C5FD; --border: #1F2937; --input: #334155; --ring: #3B82F6;
+  --safe: #10B981; --low: #14B8A6; --medium: #F59E0B; --high: #EF4444; --critical: #F87171;
+}
+[data-theme="emerald"] {
+  --background: #F6FBF8; --primary: #047857; --primary-hover: #065F46; --ring: #047857;
+  --accent: #ECFDF5; --accent-foreground: #065F46; --border: #D9EDE3;
+}
+[data-theme="violet"] {
+  --background: #FAF8FF; --primary: #6D28D9; --primary-hover: #5B21B6; --ring: #6D28D9;
+  --accent: #F5F3FF; --accent-foreground: #5B21B6; --border: #E7E3F5;
+}

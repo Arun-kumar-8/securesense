@@ -41,7 +41,7 @@ function Dashboard() {
 
   return (
     <AppShell>
-      <section className={cn("rounded-2xl border p-5", overall === "Active" ? "border-safe/40 bg-safe/10" : overall === "Limited" ? "border-medium/40 bg-medium/10" : "border-high/40 bg-high/10")}>
+      <section className={cn("rounded-2xl border p-5", overall === "Active" ? "border-safe/40 bg-gradient-to-br from-safe/10 to-card shadow-sm" : overall === "Limited" ? "border-medium/40 bg-gradient-to-br from-medium/10 to-card shadow-sm" : "border-high/40 bg-gradient-to-br from-high/10 to-card shadow-sm")}>
         <div className="flex items-center gap-3">
           {overall === "Disabled" ? <ShieldAlert className="h-10 w-10 text-high" /> : <ShieldCheck className={cn("h-10 w-10", overall === "Active" ? "text-safe" : "text-medium")} />}
           <div>

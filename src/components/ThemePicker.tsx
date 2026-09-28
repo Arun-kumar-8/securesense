@@ -15,7 +15,7 @@ export function ThemePicker() {
   function pick(id: string) {
     setTheme(id);
     localStorage.setItem("ss-theme", id);
-    document.documentElement.dataset.theme = id;
+    document.documentElement.dataset["theme"] = id;
   }
   return (
     <section className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">

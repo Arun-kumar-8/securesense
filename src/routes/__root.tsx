@@ -98,7 +98,7 @@ function RootComponent() {
   const router = useRouter();
   useEffect(() => {
     const t = localStorage.getItem("ss-theme");
-    if (t) document.documentElement.dataset.theme = t;
+    if (t) document.documentElement.dataset["theme"] = t;
   }, []);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {

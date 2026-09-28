@@ -39,7 +39,7 @@ export function AppShell({ title, back, children, action }: { title?: string; ba
         {action}
       </header>
       <main className="px-4 py-4">{children}</main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 shadow-[0_-2px_10px_rgba(15,23,42,0.05)] backdrop-blur">
         <div className="mx-auto grid max-w-md grid-cols-5">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link

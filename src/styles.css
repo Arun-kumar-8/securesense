@@ -19,6 +19,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -45,30 +46,31 @@
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.16 0.03 265);
-  --foreground: oklch(0.96 0.01 250);
-  --card: oklch(0.21 0.03 265);
-  --card-foreground: oklch(0.96 0.01 250);
-  --popover: oklch(0.21 0.03 265);
-  --popover-foreground: oklch(0.96 0.01 250);
-  --primary: oklch(0.62 0.19 260);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.28 0.03 257);
-  --secondary-foreground: oklch(0.96 0.01 250);
-  --muted: oklch(0.28 0.03 257);
-  --muted-foreground: oklch(0.72 0.03 255);
-  --accent: oklch(0.3 0.05 260);
-  --accent-foreground: oklch(0.96 0.01 250);
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.3 0.03 260);
-  --input: oklch(0.3 0.03 260);
-  --ring: oklch(0.62 0.19 260);
-  --safe: oklch(0.7 0.15 163);
-  --low: oklch(0.78 0.15 135);
-  --medium: oklch(0.77 0.16 70);
-  --high: oklch(0.64 0.21 25);
-  --critical: oklch(0.58 0.22 27);
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1F5F9;
+  --secondary-foreground: #0F172A;
+  --muted: #F1F5F9;
+  --muted-foreground: #475569;
+  --accent: #EFF6FF;
+  --accent-foreground: #1D4ED8;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #E2E8F0;
+  --input: #CBD5E1;
+  --ring: #2563EB;
+  --safe: #16A34A;
+  --low: #0D9488;
+  --medium: #D97706;
+  --high: #DC2626;
+  --critical: #B91C1C;
 }
 
 @layer base {
@@ -82,4 +84,7 @@
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 16px;
   }
+  input, textarea, select { @apply bg-card text-foreground; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+
 }

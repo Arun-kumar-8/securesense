@@ -40,7 +40,7 @@ function HistoryPage() {
             const T = SCAN_TYPES[s.scan_type as ScanType];
             return (
               <li key={s.id}>
-                <Link to="/analysis/$id" params={{ id: s.id }} className="flex items-center gap-3 rounded-2xl bg-card p-3">
+                <Link to="/analysis/$id" params={{ id: s.id }} className="flex items-center gap-3 rounded-2xl border border-border bg-card shadow-sm p-3">
                   {T && <T.icon className="h-5 w-5 shrink-0 text-primary" />}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{s.threat_category}</p>

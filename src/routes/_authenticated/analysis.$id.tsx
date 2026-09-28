@@ -39,7 +39,7 @@ function Analysis() {
 
   return (
     <AppShell title="Risk Analysis" back>
-      <section className="flex flex-col items-center rounded-2xl bg-card p-5 text-center">
+      <section className="flex flex-col items-center rounded-2xl border border-border bg-card shadow-sm p-5 text-center">
         <RiskGauge score={scan.risk_score} level={scan.risk_level} />
         <RiskBadge level={scan.risk_level} className="mt-3 text-sm" />
         <p className="mt-2 text-lg font-bold">{scan.threat_category}</p>
@@ -50,7 +50,7 @@ function Analysis() {
         </div>
       </section>
 
-      <section className="mt-4 rounded-2xl bg-card p-4">
+      <section className="mt-4 rounded-2xl border border-border bg-card shadow-sm p-4">
         <h2 className="font-semibold">Why?</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{r.explanation}</p>
       </section>

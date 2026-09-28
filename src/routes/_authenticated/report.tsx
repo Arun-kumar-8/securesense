@@ -68,7 +68,7 @@ function Report() {
           <h2 className="mb-3 mt-8 font-semibold">Your reports</h2>
           <ul className="space-y-2">
             {reports.map((r) => (
-              <li key={r.id} className="rounded-2xl bg-card p-3">
+              <li key={r.id} className="rounded-2xl border border-border bg-card shadow-sm p-3">
                 <div className="flex justify-between text-sm"><span className="font-medium">{r.category}</span><span className="rounded-full bg-primary/15 px-2 text-xs text-primary">{r.status}</span></div>
                 {r.target && <p className="truncate font-mono text-xs text-muted-foreground">{r.target}</p>}
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{r.description}</p>

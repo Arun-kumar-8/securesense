@@ -41,7 +41,7 @@ function Dashboard() {
 
   return (
     <AppShell>
-      <section className={cn("rounded-2xl border p-5", overall === "Active" ? "border-safe/40 bg-safe/10" : overall === "Limited" ? "border-medium/40 bg-medium/10" : "border-high/40 bg-high/10")}>
+      <section className={cn("rounded-2xl border p-5", overall === "Active" ? "border-safe/40 bg-gradient-to-br from-safe/10 to-card shadow-sm" : overall === "Limited" ? "border-medium/40 bg-gradient-to-br from-medium/10 to-card shadow-sm" : "border-high/40 bg-gradient-to-br from-high/10 to-card shadow-sm")}>
         <div className="flex items-center gap-3">
           {overall === "Disabled" ? <ShieldAlert className="h-10 w-10 text-high" /> : <ShieldCheck className={cn("h-10 w-10", overall === "Active" ? "text-safe" : "text-medium")} />}
           <div>
@@ -50,14 +50,14 @@ function Dashboard() {
             <p className="text-sm text-muted-foreground">{activeCount} of 6 services fully active</p>
           </div>
         </div>
-        <Link to="/setup" className="mt-4 flex min-h-11 items-center justify-between rounded-xl bg-background/40 px-3 text-sm font-medium">
+        <Link to="/setup" className="mt-4 flex min-h-11 items-center justify-between rounded-xl bg-card shadow-sm px-3 text-sm font-medium">
           Manage protection <ChevronRight className="h-4 w-4" />
         </Link>
       </section>
 
       <section className="mt-4 grid grid-cols-2 gap-3">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl bg-card p-4">
+          <div key={s.label} className="rounded-2xl border border-border bg-card shadow-sm p-4">
             <p className="font-mono text-2xl font-bold">{s.value}</p>
             <p className="text-sm text-muted-foreground">{s.label}</p>
           </div>
@@ -69,7 +69,7 @@ function Dashboard() {
         {(Object.keys(SCAN_TYPES) as ScanType[]).map((k) => {
           const t = SCAN_TYPES[k];
           return (
-            <Link key={k} to="/scan/$type" params={{ type: k }} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl bg-card p-3 text-center text-xs font-medium hover:bg-accent">
+            <Link key={k} to="/scan/$type" params={{ type: k }} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card shadow-sm p-3 text-center text-xs font-medium hover:bg-accent">
               <t.icon className="h-6 w-6 text-primary" />
               {t.label}
             </Link>
@@ -78,8 +78,8 @@ function Dashboard() {
       </section>
 
       <section className="mt-4 grid grid-cols-2 gap-3">
-        <Link to="/knowledge" className="flex min-h-14 items-center gap-2 rounded-2xl bg-card px-4 text-sm font-medium"><BookOpen className="h-5 w-5 text-primary" />Scam guide</Link>
-        <Link to="/report" className="flex min-h-14 items-center gap-2 rounded-2xl bg-card px-4 text-sm font-medium"><Flag className="h-5 w-5 text-primary" />Report scam</Link>
+        <Link to="/knowledge" className="flex min-h-14 items-center gap-2 rounded-2xl border border-border bg-card shadow-sm px-4 text-sm font-medium"><BookOpen className="h-5 w-5 text-primary" />Scam guide</Link>
+        <Link to="/report" className="flex min-h-14 items-center gap-2 rounded-2xl border border-border bg-card shadow-sm px-4 text-sm font-medium"><Flag className="h-5 w-5 text-primary" />Report scam</Link>
       </section>
 
       <div className="mb-3 mt-6 flex items-center justify-between">
@@ -87,12 +87,12 @@ function Dashboard() {
         <Link to="/history" className="text-sm text-primary">See all</Link>
       </div>
       {scans.length === 0 ? (
-        <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">No scans yet. Try checking a suspicious link or message above.</p>
+        <p className="rounded-2xl border border-border bg-card shadow-sm p-4 text-sm text-muted-foreground">No scans yet. Try checking a suspicious link or message above.</p>
       ) : (
         <ul className="space-y-2">
           {scans.slice(0, 5).map((s) => (
             <li key={s.id}>
-              <Link to="/analysis/$id" params={{ id: s.id }} className="flex items-center gap-3 rounded-2xl bg-card p-3">
+              <Link to="/analysis/$id" params={{ id: s.id }} className="flex items-center gap-3 rounded-2xl border border-border bg-card shadow-sm p-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{s.threat_category}</p>
                   <p className="truncate font-mono text-xs text-muted-foreground">{s.input}</p>

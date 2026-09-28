@@ -17,7 +17,7 @@ function ScanHome() {
           const t = SCAN_TYPES[k];
           return (
             <li key={k}>
-              <Link to="/scan/$type" params={{ type: k }} className="flex min-h-16 items-center gap-4 rounded-2xl bg-card p-4 hover:bg-accent">
+              <Link to="/scan/$type" params={{ type: k }} className="flex min-h-16 items-center gap-4 rounded-2xl border border-border bg-card shadow-sm p-4 hover:bg-accent">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15"><t.icon className="h-5 w-5 text-primary" /></span>
                 <div className="flex-1">
                   <p className="font-semibold">{t.label}</p>

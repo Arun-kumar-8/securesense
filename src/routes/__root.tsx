@@ -56,7 +56,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#0A0F1E" },
+      { name: "theme-color", content: "#F8FAFC" },
       { title: "SecureSense – Digital Deception Shield" },
       { name: "description", content: "AI-powered protection against scams, phishing links, fake messages and malicious apps." },
       { property: "og:title", content: "SecureSense – Digital Deception Shield" },
@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" >
       <head>
         <HeadContent />
       </head>

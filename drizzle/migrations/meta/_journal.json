@@ -8,6 +8,13 @@
       "when": 1790444759467,
       "tag": "0000_securesense_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790615679678,
+      "tag": "0001_securesense_backend_foundation",
+      "breakpoints": true
     }
   ]
 }

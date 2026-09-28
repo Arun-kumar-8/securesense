@@ -58,6 +58,146 @@ export type Database = {
           },
         ]
       }
+      background_events: {
+        Row: {
+          action: string | null
+          content_hash: string | null
+          created_at: string
+          deep_analysis: boolean
+          event_type: string
+          id: string
+          result: string
+          risk_level: string | null
+          scan_id: string | null
+          source: string | null
+          user_id: string
+        }
+        Insert: {
+          action?: string | null
+          content_hash?: string | null
+          created_at?: string
+          deep_analysis?: boolean
+          event_type: string
+          id?: string
+          result?: string
+          risk_level?: string | null
+          scan_id?: string | null
+          source?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string | null
+          content_hash?: string | null
+          created_at?: string
+          deep_analysis?: boolean
+          event_type?: string
+          id?: string
+          result?: string
+          risk_level?: string | null
+          scan_id?: string | null
+          source?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "background_events_scan_id_fkey"
+            columns: ["scan_id"]
+            isOneToOne: false
+            referencedRelation: "scans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "background_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      embeddings: {
+        Row: {
+          chunk_index: number
+          content: string
+          created_at: string
+          embedding: string | null
+          id: string
+          knowledge_id: string | null
+        }
+        Insert: {
+          chunk_index?: number
+          content: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          knowledge_id?: string | null
+        }
+        Update: {
+          chunk_index?: number
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          knowledge_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "embeddings_knowledge_id_fkey"
+            columns: ["knowledge_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_base"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      knowledge_base: {
+        Row: {
+          attacker_behavior: string | null
+          category: string
+          created_at: string
+          description: string
+          example: string | null
+          id: string
+          indicators: string[]
+          recommendations: string[]
+          slug: string
+          source: string | null
+          title: string
+          updated_at: string
+          warning_signs: string[]
+        }
+        Insert: {
+          attacker_behavior?: string | null
+          category: string
+          created_at?: string
+          description: string
+          example?: string | null
+          id?: string
+          indicators?: string[]
+          recommendations?: string[]
+          slug: string
+          source?: string | null
+          title: string
+          updated_at?: string
+          warning_signs?: string[]
+        }
+        Update: {
+          attacker_behavior?: string | null
+          category?: string
+          created_at?: string
+          description?: string
+          example?: string | null
+          id?: string
+          indicators?: string[]
+          recommendations?: string[]
+          slug?: string
+          source?: string | null
+          title?: string
+          updated_at?: string
+          warning_signs?: string[]
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -81,6 +221,120 @@ export type Database = {
           protection?: Json
         }
         Relationships: []
+      }
+      protection_settings: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          service: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          service: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          service?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "protection_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_evidence: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          report_id: string
+          storage_path: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          report_id: string
+          storage_path?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          report_id?: string
+          storage_path?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_evidence_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reports: {
         Row: {
@@ -114,6 +368,91 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      scan_agents: {
+        Row: {
+          agent: string
+          created_at: string
+          findings: Json
+          id: string
+          scan_id: string
+          score: number | null
+          status: string
+          summary: string | null
+          user_id: string
+        }
+        Insert: {
+          agent: string
+          created_at?: string
+          findings?: Json
+          id?: string
+          scan_id: string
+          score?: number | null
+          status?: string
+          summary?: string | null
+          user_id: string
+        }
+        Update: {
+          agent?: string
+          created_at?: string
+          findings?: Json
+          id?: string
+          scan_id?: string
+          score?: number | null
+          status?: string
+          summary?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scan_agents_scan_id_fkey"
+            columns: ["scan_id"]
+            isOneToOne: false
+            referencedRelation: "scans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scan_evidence: {
+        Row: {
+          created_at: string
+          data: Json
+          detail: string | null
+          id: string
+          kind: string
+          label: string
+          scan_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          detail?: string | null
+          id?: string
+          kind: string
+          label: string
+          scan_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          detail?: string | null
+          id?: string
+          kind?: string
+          label?: string
+          scan_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scan_evidence_scan_id_fkey"
+            columns: ["scan_id"]
+            isOneToOne: false
+            referencedRelation: "scans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       scans: {
         Row: {
@@ -154,12 +493,52 @@ export type Database = {
         }
         Relationships: []
       }
+      threat_indicators: {
+        Row: {
+          created_at: string
+          details: Json
+          expires_at: string | null
+          id: string
+          indicator_type: string
+          source: string
+          value: string
+          verdict: string
+        }
+        Insert: {
+          created_at?: string
+          details?: Json
+          expires_at?: string | null
+          id?: string
+          indicator_type: string
+          source: string
+          value: string
+          verdict?: string
+        }
+        Update: {
+          created_at?: string
+          details?: Json
+          expires_at?: string | null
+          id?: string
+          indicator_type?: string
+          source?: string
+          value?: string
+          verdict?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      match_knowledge: {
+        Args: { match_count?: number; query_embedding: string }
+        Returns: {
+          content: string
+          knowledge_id: string
+          similarity: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

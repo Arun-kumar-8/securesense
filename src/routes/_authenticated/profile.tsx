@@ -31,10 +31,10 @@ function Profile() {
     toast.success("History deleted");
   }
 
-  const row = "flex min-h-14 items-center gap-3 rounded-2xl bg-card px-4";
+  const row = "flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card shadow-sm px-4";
   return (
     <AppShell title="Profile">
-      <section className="flex items-center gap-4 rounded-2xl bg-card p-4">
+      <section className="flex items-center gap-4 rounded-2xl border border-border bg-card shadow-sm p-4">
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/20 text-xl font-bold text-primary">{(p?.display_name ?? p?.email ?? "?").charAt(0).toUpperCase()}</div>
         <div className="min-w-0"><p className="truncate font-semibold">{p?.display_name}</p><p className="truncate text-sm text-muted-foreground">{p?.email}</p></div>
       </section>
@@ -43,11 +43,11 @@ function Profile() {
         <Link to="/knowledge" className={row}><BookOpen className="h-5 w-5 text-primary" /><span className="flex-1">Scam knowledge base</span><ChevronRight className="h-4 w-4" /></Link>
         <Link to="/report" className={row}><Flag className="h-5 w-5 text-primary" /><span className="flex-1">Report suspicious activity</span><ChevronRight className="h-4 w-4" /></Link>
       </div>
-      <section className="mt-4 rounded-2xl bg-card p-4">
+      <section className="mt-4 rounded-2xl border border-border bg-card shadow-sm p-4">
         <p className="flex items-center gap-2 font-semibold"><BatteryMedium className="h-5 w-5 text-primary" />Battery & performance</p>
         <p className="mt-1 text-sm text-muted-foreground">SecureSense runs quick checks on your device first and only uses deeper AI analysis when something looks suspicious — no constant background scanning.</p>
       </section>
-      <section className="mt-4 rounded-2xl bg-card p-4">
+      <section className="mt-4 rounded-2xl border border-border bg-card shadow-sm p-4">
         <p className="flex items-center gap-2 font-semibold"><Lock className="h-5 w-5 text-primary" />Privacy center</p>
         <p className="mt-1 text-sm text-muted-foreground">Only content you choose to scan is analyzed. Your history is private to your account.</p>
         <Button variant="outline" className="mt-3 h-11 w-full" onClick={clearHistory}><Trash2 className="h-4 w-4" />Delete my scan history</Button>

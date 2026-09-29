@@ -9,7 +9,7 @@ export type AgentResult = {
   explanation: string;
   findings: string[];
   status: "completed" | "unavailable" | "error";
-  extractedText?: string;
+  extractedText?: string | undefined;
 };
 
 export type FinalAssessment = {
@@ -25,4 +25,4 @@ export type FinalAssessment = {
   aiUsed: boolean;
 };
 
-export type AgentInput = { type: string; content: string; image?: string };
+export type AgentInput = { type: string; content: string; image?: string | undefined };

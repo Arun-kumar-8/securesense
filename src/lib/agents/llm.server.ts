@@ -19,7 +19,7 @@ export const AGENT_SCHEMA = {
   required: ["riskContribution", "confidence", "indicators", "evidence", "explanation", "findings", "extractedText"],
 };
 
-export async function callJson<T>(opts: { system: string; user: string; image?: string; schema: object; name: string }): Promise<T | null> {
+export async function callJson<T>(opts: { system: string; user: string; image?: string | undefined; schema: object; name: string }): Promise<T | null> {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) return null;
   const content: unknown[] = [{ type: "input_text", text: opts.user }];

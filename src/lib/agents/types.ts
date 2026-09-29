@@ -1,0 +1,28 @@
+export type Evidence = { label: string; value: string };
+
+export type AgentResult = {
+  agentName: string;
+  riskContribution: number; // 0-100
+  confidence: number; // 0-100
+  indicators: string[];
+  evidence: Evidence[];
+  explanation: string;
+  findings: string[];
+  status: "completed" | "unavailable" | "error";
+  extractedText?: string;
+};
+
+export type FinalAssessment = {
+  riskScore: number;
+  riskLevel: "SAFE" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  confidence: number;
+  threatCategory: string;
+  summary: string;
+  explanation: string;
+  evidence: Evidence[];
+  recommendations: string[];
+  agentResults: AgentResult[];
+  aiUsed: boolean;
+};
+
+export type AgentInput = { type: string; content: string; image?: string };

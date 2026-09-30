@@ -15,7 +15,7 @@ export const runScan = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (!data.content.trim() && !data.image) throw new Error("Please provide something to scan.");
     const { runPipeline } = await import("./agents/pipeline.server");
-    const { local, final, cases, extracted } = await runPipeline(context.supabase, data);
+    const { local, final, cases, extracted, providers } = await runPipeline(context.supabase, data);
 
     const evidence = [
       ...(data.content ? [{ label: "Original content", value: data.content.slice(0, 600) }] : []),
@@ -32,6 +32,7 @@ export const runScan = createServerFn({ method: "POST" })
       evidence,
       recommendations: final.recommendations,
       similar_cases: cases.map((c) => ({ id: c.id, title: c.title, type: c.type, description: c.description })),
+      providers: providers.map(({ cached: _c, ...p }) => p),
       pipeline: { local_score: local.score, ai_used: final.aiUsed, rag_matches: cases.length },
     };
 
@@ -59,7 +60,7 @@ export const runScan = createServerFn({ method: "POST" })
       }))),
       evidence.length
         ? context.supabase.from("scan_evidence").insert(evidence.map((e) => ({
-            scan_id: scan.id, user_id: uid, kind: e.label === "URL found" ? "url" : e.label === "Original content" ? "content" : "finding",
+            scan_id: scan.id, user_id: uid, kind: e.label === "URL found" ? "url" : e.label === "Original content" ? "content" : /VirusTotal|Safe Browsing|URLScan|AbuseIPDB/.test(e.label) ? "threat_intel" : "finding",
             label: e.label, detail: e.value.slice(0, 2000),
           })))
         : null,

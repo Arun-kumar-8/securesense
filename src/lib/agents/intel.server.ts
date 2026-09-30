@@ -3,13 +3,10 @@ import type { Database } from "@/integrations/supabase/types";
 import type { AgentResult, Evidence } from "./types";
 import type { LocalFinding } from "../detect";
 import { retrieveSimilar } from "../knowledge";
+import { hostOf, queryProviders, type ProviderFinding } from "./providers.server";
 
-function hostOf(u: string) {
-  try { return new URL(u.startsWith("http") ? u : `http://${u}`).hostname.toLowerCase(); } catch { return u.toLowerCase(); }
-}
-
-// Threat Intelligence Agent: cached indicators + Google Safe Browsing (when configured) + local signals.
-export async function threatIntelAgent(supabase: SupabaseClient<Database>, local: LocalFinding, content: string): Promise<AgentResult> {
+// Threat Intelligence Agent: local threat database + external providers (VirusTotal, GSB, URLScan, AbuseIPDB).
+export async function threatIntelAgent(supabase: SupabaseClient<Database>, local: LocalFinding, content: string): Promise<{ result: AgentResult; providers: ProviderFinding[] }> {
   const indicators: string[] = [];
   const evidence: Evidence[] = [];
   const findings: string[] = [];
@@ -19,7 +16,7 @@ export async function threatIntelAgent(supabase: SupabaseClient<Database>, local
   const values = [...hosts, ...local.urls, ...phones];
 
   if (values.length) {
-    const { data } = await supabase.from("threat_indicators").select("value, verdict, source, indicator_type").in("value", values);
+    const { data } = await supabase.from("threat_indicators").select("value, verdict, source, indicator_type").in("value", values).eq("source", "community");
     for (const row of data ?? []) {
       if (row.verdict === "malicious" || row.verdict === "suspicious") {
         score = Math.max(score, row.verdict === "malicious" ? 95 : 70);
@@ -27,38 +24,32 @@ export async function threatIntelAgent(supabase: SupabaseClient<Database>, local
         evidence.push({ label: `Threat feed (${row.source})`, value: `${row.value} — ${row.verdict}` });
       }
     }
-    findings.push(`Checked ${values.length} indicator(s) against the threat database.`);
+    findings.push(`Checked ${values.length} indicator(s) against the local threat database.`);
   }
 
-  const gsb = process.env["GOOGLE_SAFE_BROWSING_KEY"];
-  let sources = "local database";
-  if (gsb && local.urls.length) {
-    sources += ", Google Safe Browsing";
-    try {
-      const r = await fetch(`https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${gsb}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          client: { clientId: "securesense", clientVersion: "1.0" },
-          threatInfo: { threatTypes: ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE"], platformTypes: ["ANY_PLATFORM"], threatEntryTypes: ["URL"], threatEntries: local.urls.map((url) => ({ url })) },
-        }),
-      });
-      const j = (await r.json()) as { matches?: { threat: { url: string }; threatType: string }[] };
-      for (const m of j.matches ?? []) {
-        score = 100;
-        indicators.push(`Google Safe Browsing: ${m.threatType}`);
-        evidence.push({ label: "Google Safe Browsing", value: `${m.threat.url} — ${m.threatType}` });
-      }
-    } catch (e) { console.error("GSB error", e); }
-  } else if (local.urls.length) {
-    findings.push("External threat feeds are not configured; used local threat database only.");
+  let providers: ProviderFinding[] = [];
+  try { providers = await queryProviders(local.urls); } catch (e) { console.error("providers failed", e); }
+  for (const p of providers) {
+    findings.push(`${p.provider}: ${p.status} — ${p.detail}`);
+    if (p.status === "malicious" || p.status === "suspicious") {
+      score = Math.max(score, p.score);
+      indicators.push(`${p.provider} reports ${p.status}: ${p.target}`);
+      evidence.push({ label: `${p.provider} (${p.status})`, value: `${p.target} — ${p.detail}` });
+    }
   }
+  const answered = providers.filter((p) => ["clean", "suspicious", "malicious", "available"].includes(p.status));
 
-  if (!indicators.length) score = Math.round(local.score * 0.5);
+  if (!indicators.length) score = Math.round(local.score * (answered.some((p) => p.status === "clean") ? 0.3 : 0.5));
   return {
-    agentName: "Threat Intelligence", status: "completed", riskContribution: score,
-    confidence: indicators.length ? 90 : values.length ? 55 : 40, indicators, evidence, findings,
-    explanation: indicators.length ? "This content matches known threat reports." : `No matches found in ${sources}.`,
+    providers,
+    result: {
+      agentName: "Threat Intelligence", status: "completed", riskContribution: score,
+      confidence: indicators.length ? 90 : answered.length ? 70 : values.length ? 55 : 40, indicators, evidence, findings,
+      explanation: indicators.length
+        ? "This content matches known threat reports."
+        : answered.length ? `No threats reported by ${[...new Set(answered.map((p) => p.provider))].join(", ")}.`
+        : local.urls.length ? "External threat feeds were unavailable; used local checks only." : "No links to check against threat feeds.",
+    },
   };
 }
 

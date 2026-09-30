@@ -16,7 +16,7 @@ export async function threatIntelAgent(supabase: SupabaseClient<Database>, local
   const values = [...hosts, ...local.urls, ...phones];
 
   if (values.length) {
-    const { data } = await supabase.from("threat_indicators").select("value, verdict, source, indicator_type").in("value", values).eq("source", "community");
+    const { data } = await supabase.from("threat_indicators").select("value, verdict, source, indicator_type").in("value", values).not("source", "in", "(VirusTotal,\"Google Safe Browsing\",URLScan.io,AbuseIPDB)");
     for (const row of data ?? []) {
       if (row.verdict === "malicious" || row.verdict === "suspicious") {
         score = Math.max(score, row.verdict === "malicious" ? 95 : 70);

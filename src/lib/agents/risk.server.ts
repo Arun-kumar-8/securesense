@@ -22,13 +22,13 @@ function weighted(agents: AgentResult[], localScore: number) {
   return clamp(avg * 0.5 + max * 0.5);
 }
 
-export async function riskAgent(type: string, agents: AgentResult[], localScore: number): Promise<FinalAssessment> {
+export async function riskAgent(type: string, agents: AgentResult[], localScore: number, intel = ""): Promise<FinalAssessment> {
   const base = weighted(agents, localScore);
   const evidence = agents.flatMap((a) => a.evidence);
   const raw = await callJson<Raw>({
     name: "risk_assessment", schema: SCHEMA,
     system: "You are the SecureSense Risk Assessment & Explainability Agent. Combine specialist agent results into a calibrated final verdict (0-19 SAFE, 20-39 LOW, 40-64 MEDIUM, 65-84 HIGH, 85-100 CRITICAL). A confirmed threat-feed match must be at least HIGH. Explain WHY in 2-4 plain sentences and give 3-6 concrete actions. Be fair to legitimate content. threatCategory is a short label like \"Phishing / OTP Scam\" without the risk level.",
-    user: `Scan type: ${type}\nLocal pre-filter score: ${localScore}\nWeighted baseline: ${base}\n\nAgent results:\n${JSON.stringify(agents.map(({ extractedText: _e, ...a }) => a), null, 1).slice(0, 12000)}`,
+    user: `Scan type: ${type}\nLocal pre-filter score: ${localScore}\nWeighted baseline: ${base}\n${intel ? `External threat-intelligence providers:\n${intel}\n` : ""}\nAgent results:\n${JSON.stringify(agents.map(({ extractedText: _e, ...a }) => a), null, 1).slice(0, 12000)}`,
   });
   const aiUsed = agents.some((a) => a.status === "completed" && !["Threat Intelligence", "RAG Knowledge"].includes(a.agentName)) || !!raw;
   const score = raw ? clamp(raw.riskScore * 0.7 + base * 0.3) : base;

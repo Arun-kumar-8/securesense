@@ -22,6 +22,7 @@ type Result = {
   evidence: { label: string; value: string }[];
   recommendations: string[];
   similar_cases: { id: string; title: string; type: string; description: string }[];
+  providers?: { provider: string; target: string; status: string; score: number; detail: string }[];
   pipeline: { local_score: number; ai_used: boolean; rag_matches: number };
 };
 
@@ -83,6 +84,17 @@ function Analysis() {
             <div className="rounded-xl bg-card p-3">
               <p className="text-sm font-semibold">Threat indicators</p>
               <ul className="mt-2 space-y-1 text-sm">{r.indicators.map((i) => <li key={i} className="flex gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-medium" />{i}</li>)}</ul>
+            </div>
+          )}
+          {r.providers && r.providers.length > 0 && (
+            <div className="rounded-xl bg-card p-3">
+              <p className="text-sm font-semibold">Threat intelligence providers</p>
+              <ul className="mt-2 space-y-2 text-sm">{r.providers.map((p, i) => (
+                <li key={i}>
+                  <div className="flex items-center justify-between gap-2"><span>{p.provider}</span><span className={`font-mono text-xs uppercase ${p.status === "malicious" ? "text-critical" : p.status === "suspicious" ? "text-medium" : p.status === "clean" ? "text-safe" : "text-muted-foreground"}`}>{p.status}</span></div>
+                  <p className="break-words font-mono text-xs text-muted-foreground">{p.target} — {p.detail}</p>
+                </li>
+              ))}</ul>
             </div>
           )}
           {r.extracted_text && <div className="rounded-xl bg-card p-3"><p className="text-sm font-semibold">Text read from screenshot</p><p className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">{r.extracted_text}</p></div>}

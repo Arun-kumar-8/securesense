@@ -24,3 +24,16 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Threat-intelligence environment variables (server-only)
+
+Set these as backend secrets. Any missing key marks that provider "unavailable" and scans continue with the others plus local checks.
+
+| Variable | Provider | Used for |
+|---|---|---|
+| `VIRUSTOTAL_API_KEY` | VirusTotal | URL reputation (engine verdicts) |
+| `GOOGLE_SAFE_BROWSING_KEY` | Google Safe Browsing v4 | Malware / phishing URL lists |
+| `URLSCAN_API_KEY` | URLScan.io | Past public scans of the domain |
+| `ABUSEIPDB_API_KEY` | AbuseIPDB | Reputation of links that use a raw IP address |
+
+Each request has an 8s timeout; HTTP 429 is reported as a rate-limit error. Definitive results are cached in `threat_indicators` for 12 hours.

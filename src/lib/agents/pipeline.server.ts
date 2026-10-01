@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { localCheck } from "../detect";
 import { apkTrustAgent, communicationAgent, websiteTrustAgent } from "./specialists.server";
-import { ragAgent, threatIntelAgent } from "./intel.server";
+import { threatIntelAgent } from "./intel.server";
+import { ragAgent } from "./rag.server";
 import { riskAgent } from "./risk.server";
 import type { AgentInput, AgentResult } from "./types";
 
@@ -20,7 +21,7 @@ export async function runPipeline(supabase: SupabaseClient<Database>, input: Age
   const spec = await Promise.all(specialists);
 
   const extracted = spec.find((a) => a.extractedText)?.extractedText ?? "";
-  const rag = ragAgent(`${input.content} ${extracted} ${local.indicators.join(" ")}`);
+  const rag = await ragAgent(supabase, `${input.content} ${extracted} ${local.indicators.join(" ")}`);
   const agents = [...spec, intel.result, rag.result];
   const final = await riskAgent(t, agents, local.score, intelSummary);
   return { local, final, cases: rag.cases, extracted, providers: intel.providers };

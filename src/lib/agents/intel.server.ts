@@ -2,7 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { AgentResult, Evidence } from "./types";
 import type { LocalFinding } from "../detect";
-import { retrieveSimilar } from "../knowledge";
 import { hostOf, queryProviders, type ProviderFinding } from "./providers.server";
 
 // Threat Intelligence Agent: local threat database + external providers (VirusTotal, GSB, URLScan, AbuseIPDB).
@@ -53,17 +52,3 @@ export async function threatIntelAgent(supabase: SupabaseClient<Database>, local
   };
 }
 
-// RAG Knowledge Agent: retrieves similar verified scam cases.
-export function ragAgent(text: string) {
-  const cases = retrieveSimilar(text).slice(0, 3);
-  const result: AgentResult = {
-    agentName: "RAG Knowledge", status: "completed",
-    riskContribution: cases.length ? Math.min(85, 45 + cases.length * 12) : 0,
-    confidence: cases.length ? 65 : 45,
-    indicators: cases.map((c) => `Resembles: ${c.title}`),
-    evidence: cases.map((c) => ({ label: `Similar case: ${c.type}`, value: c.description })),
-    findings: cases.map((c) => c.title),
-    explanation: cases.length ? `Matches ${cases.length} verified scam pattern(s) in the knowledge base.` : "No similar verified scam cases found.",
-  };
-  return { result, cases };
-}

@@ -31,9 +31,9 @@ export const runScan = createServerFn({ method: "POST" })
       indicators: [...new Set([...local.indicators, ...final.agentResults.flatMap((a) => a.indicators)])],
       evidence,
       recommendations: final.recommendations,
-      similar_cases: cases.map((c) => ({ id: c.id, title: c.title, type: c.type, description: c.description })),
+      similar_cases: cases.map((c) => ({ id: c.id, title: c.title, type: c.type, description: c.description, similarity: c.similarity, source: c.source, verified: c.verified, method: c.method })),
       providers: providers.map(({ cached: _c, ...p }) => p),
-      pipeline: { local_score: local.score, ai_used: final.aiUsed, rag_matches: cases.length },
+      pipeline: { local_score: local.score, ai_used: final.aiUsed, rag_matches: cases.length, rag_method: cases[0]?.method ?? null },
     };
 
     const { data: scan, error } = await context.supabase
@@ -62,6 +62,12 @@ export const runScan = createServerFn({ method: "POST" })
         ? context.supabase.from("scan_evidence").insert(evidence.map((e) => ({
             scan_id: scan.id, user_id: uid, kind: e.label === "URL found" ? "url" : e.label === "Original content" ? "content" : /VirusTotal|Safe Browsing|URLScan|AbuseIPDB/.test(e.label) ? "threat_intel" : "finding",
             label: e.label, detail: e.value.slice(0, 2000),
+          })))
+        : null,
+      cases.length
+        ? context.supabase.from("scan_evidence").insert(cases.map((c) => ({
+            scan_id: scan.id, user_id: uid, kind: "rag", label: `Knowledge match: ${c.title}`, detail: c.description,
+            data: { knowledge_id: c.slug, similarity: c.similarity, source: c.source, source_url: c.source_url, verified: c.verified, method: c.method } as unknown as Json,
           })))
         : null,
       final.riskScore >= 40

@@ -156,14 +156,20 @@ export type Database = {
           category: string
           created_at: string
           description: string
+          embedding: string | null
+          embedding_model: string | null
           example: string | null
+          examples: string[]
           id: string
           indicators: string[]
           recommendations: string[]
+          scam_type: string | null
           slug: string
           source: string | null
+          source_url: string | null
           title: string
           updated_at: string
+          verified: boolean
           warning_signs: string[]
         }
         Insert: {
@@ -171,14 +177,20 @@ export type Database = {
           category: string
           created_at?: string
           description: string
+          embedding?: string | null
+          embedding_model?: string | null
           example?: string | null
+          examples?: string[]
           id?: string
           indicators?: string[]
           recommendations?: string[]
+          scam_type?: string | null
           slug: string
           source?: string | null
+          source_url?: string | null
           title: string
           updated_at?: string
+          verified?: boolean
           warning_signs?: string[]
         }
         Update: {
@@ -186,14 +198,20 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          embedding?: string | null
+          embedding_model?: string | null
           example?: string | null
+          examples?: string[]
           id?: string
           indicators?: string[]
           recommendations?: string[]
+          scam_type?: string | null
           slug?: string
           source?: string | null
+          source_url?: string | null
           title?: string
           updated_at?: string
+          verified?: boolean
           warning_signs?: string[]
         }
         Relationships: []
@@ -537,6 +555,26 @@ export type Database = {
           content: string
           knowledge_id: string
           similarity: number
+        }[]
+      }
+      match_knowledge_base: {
+        Args: {
+          match_count?: number
+          min_similarity?: number
+          query_embedding: string
+        }
+        Returns: {
+          description: string
+          id: string
+          recommendations: string[]
+          scam_type: string
+          similarity: number
+          slug: string
+          source: string
+          source_url: string
+          title: string
+          verified: boolean
+          warning_signs: string[]
         }[]
       }
     }

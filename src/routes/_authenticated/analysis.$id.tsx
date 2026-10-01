@@ -21,9 +21,9 @@ type Result = {
   indicators: string[];
   evidence: { label: string; value: string }[];
   recommendations: string[];
-  similar_cases: { id: string; title: string; type: string; description: string }[];
+  similar_cases: { id: string; title: string; type: string; description: string; similarity?: number | null; source?: string; verified?: boolean; method?: string }[];
   providers?: { provider: string; target: string; status: string; score: number; detail: string }[];
-  pipeline: { local_score: number; ai_used: boolean; rag_matches: number };
+  pipeline: { local_score: number; ai_used: boolean; rag_matches: number; rag_method?: string | null };
 };
 
 function Analysis() {
@@ -105,7 +105,8 @@ function Analysis() {
         <TabsContent value="similar" className="space-y-2">
           {r.similar_cases.length === 0 ? <p className="text-sm text-muted-foreground">No closely matching known scams.</p> : r.similar_cases.map((c) => (
             <Link key={c.id} to="/knowledge" hash={c.id} className="block rounded-xl bg-card p-3">
-              <p className="text-xs text-primary">{c.type}</p><p className="text-sm font-semibold">{c.title}</p><p className="text-sm text-muted-foreground">{c.description}</p>
+              <div className="flex items-center justify-between gap-2"><p className="text-xs text-primary">{c.type}</p>{c.similarity != null && <span className="font-mono text-xs text-muted-foreground">{Math.round(c.similarity * 100)}% match</span>}</div><p className="text-sm font-semibold">{c.title}</p><p className="text-sm text-muted-foreground">{c.description}</p>
+              {c.source && <p className="mt-1 text-xs text-muted-foreground">{c.verified ? "Verified · " : ""}{c.source}{c.method ? ` · ${c.method === "vector" ? "semantic search" : "keyword match"}` : ""}</p>}
             </Link>
           ))}
         </TabsContent>

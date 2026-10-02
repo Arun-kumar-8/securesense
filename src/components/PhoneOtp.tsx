@@ -13,7 +13,7 @@ const COUNTRIES = [
 const COOLDOWN_S = 60;
 const MAX_SENDS = 3;
 
-function friendly(err: { message?: string; status?: number; code?: string } | null) {
+function friendly(err: { message?: string | undefined; status?: number | undefined; code?: string | undefined } | null) {
   const m = `${err?.code ?? ""} ${err?.message ?? ""}`.toLowerCase();
   if (err?.status === 429 || m.includes("rate") || m.includes("too many") || m.includes("security purposes")) return "Too many attempts. Please wait and try again.";
   if (m.includes("expired") || m.includes("invalid") || m.includes("otp")) return "The verification code is invalid or expired. Please request a new code.";

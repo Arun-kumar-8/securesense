@@ -7,14 +7,15 @@ import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PhoneOtp } from "@/components/PhoneOtp";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in – SecureSense" },
-      { name: "description", content: "Sign in to SecureSense with Google or email." },
+      { name: "description", content: "Sign in to SecureSense with Google, mobile OTP or email." },
       { property: "og:title", content: "Sign in – SecureSense" },
-      { property: "og:description", content: "Sign in to SecureSense with Google or email." },
+      { property: "og:description", content: "Sign in to SecureSense with Google, mobile OTP or email." },
     ],
   }),
   component: AuthPage,
@@ -26,6 +27,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [method, setMethod] = useState<"email" | "phone">("phone");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => data.session && navigate({ to: "/dashboard", replace: true }));
@@ -66,6 +68,12 @@ function AuthPage() {
         Continue with Google
       </Button>
       <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+      <div role="tablist" className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+        {(["phone", "email"] as const).map((m) => (
+          <button key={m} role="tab" aria-selected={method === m} onClick={() => setMethod(m)} className={`min-h-11 rounded-lg text-sm font-medium ${method === m ? "bg-card shadow-sm" : "text-muted-foreground"}`}>{m === "phone" ? "Mobile" : "Email"}</button>
+        ))}
+      </div>
+      {method === "phone" ? <PhoneOtp /> : (<>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -82,6 +90,7 @@ function AuthPage() {
       <button className="mt-6 min-h-11 text-sm text-primary" onClick={() => setMode(mode === "in" ? "up" : "in")}>
         {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
       </button>
+      </>)}
     </div>
   );
 }

@@ -8,6 +8,8 @@ import { useProfile } from "@/hooks/use-profile";
 import { Button } from "@/components/ui/button";
 import { ThemePicker } from "@/components/ThemePicker";
 import { IntegrationStatus } from "@/components/IntegrationStatus";
+import { PhoneOtp } from "@/components/PhoneOtp";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Profile & Settings – SecureSense" }, { name: "description", content: "Manage your account, protection and privacy." }] }),
@@ -33,6 +35,10 @@ function Profile() {
     toast.success("History deleted");
   }
 
+  const [phone, setPhone] = useState<string | null>(null);
+  const [linking, setLinking] = useState(false);
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setPhone(data.user?.phone || null)); }, [linking]);
+
   const row = "flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card shadow-sm px-4";
   return (
     <AppShell title="Profile">
@@ -41,6 +47,12 @@ function Profile() {
         <div className="min-w-0"><p className="truncate font-semibold">{p?.display_name}</p><p className="truncate text-sm text-muted-foreground">{p?.email}</p></div>
       </section>
       <div className="mt-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card shadow-sm p-4">
+          <p className="font-semibold">Mobile number</p>
+          {phone ? <p className="mt-1 font-mono text-sm text-muted-foreground">+{phone.replace(/^\+/, "")} · linked</p>
+            : linking ? <div className="mt-3"><PhoneOtp mode="link" onDone={() => setLinking(false)} /></div>
+            : <Button variant="secondary" className="mt-3 h-11" onClick={() => setLinking(true)}>Link mobile number</Button>}
+        </div>
         <Link to="/setup" className={row}><ShieldCheck className="h-5 w-5 text-primary" /><span className="flex-1">Protection settings</span><ChevronRight className="h-4 w-4" /></Link>
         <Link to="/knowledge" className={row}><BookOpen className="h-5 w-5 text-primary" /><span className="flex-1">Scam knowledge base</span><ChevronRight className="h-4 w-4" /></Link>
         <Link to="/report" className={row}><Flag className="h-5 w-5 text-primary" /><span className="flex-1">Report suspicious activity</span><ChevronRight className="h-4 w-4" /></Link>

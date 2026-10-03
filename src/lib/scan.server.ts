@@ -6,9 +6,9 @@ type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 type Data = { type: "link" | "message" | "screenshot" | "apk" | "email" | "call"; content: string; image?: string | undefined };
 
 export async function performScan(context: Ctx, data: Data, apk?: ApkReport) {
-  if (!data.content.trim() && !data.image) throw new Error("Please provide something to scan.");
+  if (!data.content.trim() && !data.image && !apk) throw new Error("Please provide something to scan.");
   const { runPipeline } = await import("./agents/pipeline.server");
-  const { local, final, cases, extracted, providers } = await runPipeline(context.supabase, { ...data, ...(apk ? { content: `${data.content}\n\n${apkSummary(apk)}`.trim(), apkSummary: apkSummary(apk) } : {}) });
+  const { local, final, cases, extracted, providers } = await runPipeline(context.supabase, { ...data, ...(apk ? { apkSummary: apkSummary(apk), apkScore: apk.riskScore, apkIndicators: [...apk.indicators, ...apk.dangerousPermissions.map((p) => `Dangerous permission: ${p}`)] } : {}) });
 
   const evidence = [
     ...(data.content ? [{ label: "Original content", value: data.content.slice(0, 600) }] : []),
@@ -35,7 +35,7 @@ export async function performScan(context: Ctx, data: Data, apk?: ApkReport) {
     .insert({
       user_id: context.userId,
       scan_type: data.type,
-      input: data.content.slice(0, 5000) || "(screenshot)",
+      input: data.content.slice(0, 5000) || (apk ? `(APK) ${apk.file.name}` : "(screenshot)"),
       risk_score: final.riskScore,
       risk_level: final.riskLevel,
       confidence: final.confidence,

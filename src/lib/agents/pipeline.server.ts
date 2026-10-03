@@ -10,6 +10,7 @@ import type { AgentInput, AgentResult } from "./types";
 // Input → L1 local → Threat Intel (external providers) → specialists (with intel) → RAG → Risk Agent
 export async function runPipeline(supabase: SupabaseClient<Database>, input: AgentInput) {
   const local = localCheck(input.type, input.content);
+  if (input.apkScore !== undefined) { local.score = Math.max(local.score, input.apkScore); local.indicators.push(...(input.apkIndicators ?? [])); }
   const t = input.type;
   const intel = await threatIntelAgent(supabase, local, input.content);
   const intelSummary = intel.providers.map((p) => `${p.provider} [${p.target}]: ${p.status} — ${p.detail}`).join("\n");

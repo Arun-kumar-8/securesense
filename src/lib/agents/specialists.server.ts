@@ -42,5 +42,5 @@ export const communicationAgent = (i: AgentInput, l: LocalFinding) =>
 export const websiteTrustAgent = (i: AgentInput, l: LocalFinding, intel = "") =>
   run("Website Trust", "Analyze URLs and domains: HTTPS, lookalike/punycode domains, suspicious TLDs, shorteners, redirects, phishing paths and brand impersonation. You cannot open the link; reason from its structure and any threat-intelligence results provided.", i, l, intel);
 
-export const apkTrustAgent = (i: AgentInput, l: LocalFinding) =>
-  run("APK Trust", "Analyze app metadata: name, package, developer, install source and permissions. Flag dangerous permission combinations (SMS + Accessibility, overlay, device admin, install packages).", i, l);
+export const apkTrustAgent = (i: AgentInput, l: LocalFinding, apk = "") =>
+  run("APK Trust", "Analyze app metadata: name, package, developer, install source and permissions. Flag dangerous permission combinations (SMS + Accessibility, overlay, device admin, install packages). When static manifest analysis is provided, treat it as authoritative fact; consider whether permissions fit the app's stated purpose.", i, l, apk);

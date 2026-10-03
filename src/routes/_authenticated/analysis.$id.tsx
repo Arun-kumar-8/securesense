@@ -23,6 +23,7 @@ type Result = {
   recommendations: string[];
   similar_cases: { id: string; title: string; type: string; description: string; similarity?: number | null; source?: string; verified?: boolean; method?: string }[];
   providers?: { provider: string; target: string; status: string; score: number; detail: string }[];
+  apk?: { status: string; error?: string; file: { name: string; size: number; sha256: string }; packageName: string | null; appName: string | null; versionName: string | null; versionCode: string | null; targetSdk: string | null; permissions: string[]; dangerousPermissions: string[]; exportedComponents: { kind: string; name: string }[]; components: { kind: string }[]; signing: { v1Files: string[]; v2v3Block: boolean }; indicators: string[] };
   pipeline: { local_score: number; ai_used: boolean; rag_matches: number; rag_method?: string | null };
 };
 
@@ -84,6 +85,29 @@ function Analysis() {
             <div className="rounded-xl bg-card p-3">
               <p className="text-sm font-semibold">Threat indicators</p>
               <ul className="mt-2 space-y-1 text-sm">{r.indicators.map((i) => <li key={i} className="flex gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-medium" />{i}</li>)}</ul>
+            </div>
+          )}
+          {r.apk && (
+            <div className="rounded-xl bg-card p-3">
+              <p className="text-sm font-semibold">APK static analysis</p>
+              {r.apk.status !== "analyzed" ? <p className="mt-1 text-sm text-muted-foreground">{r.apk.error}</p> : (
+                <dl className="mt-2 space-y-1 text-xs">
+                  {([
+                    ["File", `${r.apk.file.name} · ${(r.apk.file.size / 1048576).toFixed(2)} MB`],
+                    ["SHA-256", r.apk.file.sha256],
+                    ["Package", r.apk.packageName ?? "—"],
+                    ["App name", r.apk.appName ?? "—"],
+                    ["Version", `${r.apk.versionName ?? "—"} (${r.apk.versionCode ?? "—"}) · target SDK ${r.apk.targetSdk ?? "—"}`],
+                    ["Signing", `${r.apk.signing.v1Files.length ? `v1 (${r.apk.signing.v1Files.join(", ")})` : "no v1"} · ${r.apk.signing.v2v3Block ? "v2/v3 present" : "no v2/v3"}`],
+                    ["Permissions", `${r.apk.permissions.length} requested`],
+                    ["Dangerous", r.apk.dangerousPermissions.join(", ") || "none"],
+                    ["Services / receivers", `${r.apk.components.filter((c) => c.kind === "service").length} / ${r.apk.components.filter((c) => c.kind === "receiver").length}`],
+                    ["Exported", r.apk.exportedComponents.slice(0, 8).map((c) => `${c.kind}: ${c.name}`).join("\n") || "none"],
+                  ] as const).map(([k, v]) => (
+                    <div key={k}><dt className="text-muted-foreground">{k}</dt><dd className="whitespace-pre-wrap break-all font-mono">{v}</dd></div>
+                  ))}
+                </dl>
+              )}
             </div>
           )}
           {r.providers && r.providers.length > 0 && (

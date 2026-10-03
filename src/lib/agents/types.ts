@@ -25,4 +25,4 @@ export type FinalAssessment = {
   aiUsed: boolean;
 };
 
-export type AgentInput = { type: string; content: string; image?: string | undefined };
+export type AgentInput = { type: string; content: string; image?: string | undefined; apkSummary?: string | undefined; apkScore?: number | undefined; apkIndicators?: string[] | undefined };

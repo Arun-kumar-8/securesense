@@ -5,3 +5,4 @@
 - [x] Modular multi-agent scan pipeline (agents persisted to scan_agents / scan_evidence)
 - [x] Threat-intel providers (VT, GSB, URLScan, AbuseIPDB)
 - [x] pgvector RAG knowledge search with keyword fallback
+- [x] Real APK upload + static manifest analysis

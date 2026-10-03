@@ -10,6 +10,7 @@ import type { AgentInput, AgentResult } from "./types";
 // Input → L1 local → Threat Intel (external providers) → specialists (with intel) → RAG → Risk Agent
 export async function runPipeline(supabase: SupabaseClient<Database>, input: AgentInput) {
   const local = localCheck(input.type, input.content);
+  if (input.apkScore !== undefined) { local.score = Math.max(local.score, input.apkScore); local.indicators.push(...(input.apkIndicators ?? [])); }
   const t = input.type;
   const intel = await threatIntelAgent(supabase, local, input.content);
   const intelSummary = intel.providers.map((p) => `${p.provider} [${p.target}]: ${p.status} — ${p.detail}`).join("\n");
@@ -17,12 +18,12 @@ export async function runPipeline(supabase: SupabaseClient<Database>, input: Age
   const specialists: Promise<AgentResult>[] = [];
   if (["message", "email", "call", "screenshot"].includes(t)) specialists.push(communicationAgent(input, local));
   if (t === "link" || (local.urls.length > 0 && t !== "apk")) specialists.push(websiteTrustAgent(input, local, intelSummary));
-  if (t === "apk") specialists.push(apkTrustAgent(input, local));
+  if (t === "apk") specialists.push(apkTrustAgent(input, local, input.apkSummary ?? ""));
   const spec = await Promise.all(specialists);
 
   const extracted = spec.find((a) => a.extractedText)?.extractedText ?? "";
   const rag = await ragAgent(supabase, `${input.content} ${extracted} ${local.indicators.join(" ")}`);
   const agents = [...spec, intel.result, rag.result];
-  const final = await riskAgent(t, agents, local.score, intelSummary);
+  const final = await riskAgent(t, agents, local.score, [intelSummary, input.apkSummary].filter(Boolean).join("\n\n"));
   return { local, final, cases: rag.cases, extracted, providers: intel.providers };
 }

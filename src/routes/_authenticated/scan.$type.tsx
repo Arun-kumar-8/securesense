@@ -8,7 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { SCAN_TYPES, type ScanType } from "@/lib/risk";
-import { runScan } from "@/lib/scan.functions";
+import { runApkScan, runScan } from "@/lib/scan.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/scan/$type")({
@@ -25,6 +25,8 @@ function ScanInput() {
   const { type } = Route.useParams() as { type: ScanType };
   const cfg = SCAN_TYPES[type];
   const scan = useServerFn(runScan);
+  const scanApk = useServerFn(runApkScan);
+  const [apk, setApk] = useState<File>();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [content, setContent] = useState("");
@@ -48,7 +50,24 @@ function ScanInput() {
     r.readAsDataURL(f);
   }
 
+  function onApk(f?: File) {
+    if (!f) return;
+    if (!/\.apk$/i.test(f.name)) { toast.error("Please choose an .apk file."); return; }
+    if (f.size > 30 * 1024 * 1024) { toast.error("APK must be under 30 MB."); return; }
+    setApk(f);
+  }
+
   async function submit() {
+    if (type === "apk" && apk) {
+      setBusy(true);
+      try {
+        const fd = new FormData(); fd.append("file", apk); fd.append("notes", content);
+        const { id } = await scanApk({ data: fd });
+        qc.invalidateQueries();
+        navigate({ to: "/analysis/$id", params: { id } });
+      } catch (e) { toast.error((e as Error).message || "APK analysis failed"); setBusy(false); }
+      return;
+    }
     if (type === "screenshot" ? !image : !content.trim()) { toast.error("Please add something to check."); return; }
     setBusy(true);
     try {
@@ -86,6 +105,14 @@ function ScanInput() {
         <label className="mb-4 flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-card p-4 text-center">
           {image ? <img src={image} alt="Selected screenshot" className="max-h-64 rounded-lg" /> : (<><Upload className="h-8 w-8 text-primary" /><span className="text-sm">Tap to upload a screenshot</span></>)}
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+        </label>
+      )}
+      {type === "apk" && (
+        <label className="mb-4 flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-card p-4 text-center">
+          <Upload className="h-8 w-8 text-primary" />
+          <span className="text-sm">{apk ? <span className="font-mono">{apk.name} · {(apk.size / 1048576).toFixed(1)} MB</span> : "Tap to upload an APK file (max 30 MB)"}</span>
+          <span className="text-xs text-muted-foreground">Or describe the app below instead</span>
+          <input type="file" accept=".apk,application/vnd.android.package-archive" className="sr-only" onChange={(e) => onApk(e.target.files?.[0])} />
         </label>
       )}
       <Textarea

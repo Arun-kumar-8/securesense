@@ -19,9 +19,15 @@ import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedReportRouteImport } from './routes/_authenticated/report'
 import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
+import { Route as SupportHelpRouteImport } from './routes/support.help'
+import { Route as SupportHowItWorksRouteImport } from './routes/support.how-it-works'
 import { Route as AuthenticatedAnalysisIdRouteImport } from './routes/_authenticated/analysis.$id'
+import { Route as AuthenticatedReportsIdRouteImport } from './routes/_authenticated/reports.$id'
 import { Route as AuthenticatedScanIndexRouteImport } from './routes/_authenticated/scan.index'
 import { Route as AuthenticatedScanTypeRouteImport } from './routes/_authenticated/scan.$type'
+import { Route as AuthenticatedSettingsBatteryRouteImport } from './routes/_authenticated/settings.battery'
+import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
+import { Route as AuthenticatedSettingsPrivacyRouteImport } from './routes/_authenticated/settings.privacy'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,9 +78,24 @@ const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const SupportHelpRoute = SupportHelpRouteImport.update({
+  id: '/support/help',
+  path: '/support/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportHowItWorksRoute = SupportHowItWorksRouteImport.update({
+  id: '/support/how-it-works',
+  path: '/support/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAnalysisIdRoute = AuthenticatedAnalysisIdRouteImport.update({
   id: '/analysis/$id',
   path: '/analysis/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportsIdRoute = AuthenticatedReportsIdRouteImport.update({
+  id: '/reports/$id',
+  path: '/reports/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedScanIndexRoute = AuthenticatedScanIndexRouteImport.update({
@@ -87,6 +108,24 @@ const AuthenticatedScanTypeRoute = AuthenticatedScanTypeRouteImport.update({
   path: '/scan/$type',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsBatteryRoute =
+  AuthenticatedSettingsBatteryRouteImport.update({
+    id: '/settings/battery',
+    path: '/settings/battery',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsNotificationsRoute =
+  AuthenticatedSettingsNotificationsRouteImport.update({
+    id: '/settings/notifications',
+    path: '/settings/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsPrivacyRoute =
+  AuthenticatedSettingsPrivacyRouteImport.update({
+    id: '/settings/privacy',
+    path: '/settings/privacy',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -98,8 +137,14 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/report': typeof AuthenticatedReportRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/support/help': typeof SupportHelpRoute
+  '/support/how-it-works': typeof SupportHowItWorksRoute
   '/analysis/$id': typeof AuthenticatedAnalysisIdRoute
+  '/reports/$id': typeof AuthenticatedReportsIdRoute
   '/scan/$type': typeof AuthenticatedScanTypeRoute
+  '/settings/battery': typeof AuthenticatedSettingsBatteryRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/settings/privacy': typeof AuthenticatedSettingsPrivacyRoute
   '/scan/': typeof AuthenticatedScanIndexRoute
 }
 export interface FileRoutesByTo {
@@ -112,8 +157,14 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/report': typeof AuthenticatedReportRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/support/help': typeof SupportHelpRoute
+  '/support/how-it-works': typeof SupportHowItWorksRoute
   '/analysis/$id': typeof AuthenticatedAnalysisIdRoute
+  '/reports/$id': typeof AuthenticatedReportsIdRoute
   '/scan/$type': typeof AuthenticatedScanTypeRoute
+  '/settings/battery': typeof AuthenticatedSettingsBatteryRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/settings/privacy': typeof AuthenticatedSettingsPrivacyRoute
   '/scan': typeof AuthenticatedScanIndexRoute
 }
 export interface FileRoutesById {
@@ -128,8 +179,14 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/report': typeof AuthenticatedReportRoute
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
+  '/support/help': typeof SupportHelpRoute
+  '/support/how-it-works': typeof SupportHowItWorksRoute
   '/_authenticated/analysis/$id': typeof AuthenticatedAnalysisIdRoute
+  '/_authenticated/reports/$id': typeof AuthenticatedReportsIdRoute
   '/_authenticated/scan/$type': typeof AuthenticatedScanTypeRoute
+  '/_authenticated/settings/battery': typeof AuthenticatedSettingsBatteryRoute
+  '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/_authenticated/settings/privacy': typeof AuthenticatedSettingsPrivacyRoute
   '/_authenticated/scan/': typeof AuthenticatedScanIndexRoute
 }
 export interface FileRouteTypes {
@@ -144,8 +201,14 @@ export interface FileRouteTypes {
     | '/profile'
     | '/report'
     | '/setup'
+    | '/support/help'
+    | '/support/how-it-works'
     | '/analysis/$id'
+    | '/reports/$id'
     | '/scan/$type'
+    | '/settings/battery'
+    | '/settings/notifications'
+    | '/settings/privacy'
     | '/scan/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -158,8 +221,14 @@ export interface FileRouteTypes {
     | '/profile'
     | '/report'
     | '/setup'
+    | '/support/help'
+    | '/support/how-it-works'
     | '/analysis/$id'
+    | '/reports/$id'
     | '/scan/$type'
+    | '/settings/battery'
+    | '/settings/notifications'
+    | '/settings/privacy'
     | '/scan'
   id:
     | '__root__'
@@ -173,8 +242,14 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/report'
     | '/_authenticated/setup'
+    | '/support/help'
+    | '/support/how-it-works'
     | '/_authenticated/analysis/$id'
+    | '/_authenticated/reports/$id'
     | '/_authenticated/scan/$type'
+    | '/_authenticated/settings/battery'
+    | '/_authenticated/settings/notifications'
+    | '/_authenticated/settings/privacy'
     | '/_authenticated/scan/'
   fileRoutesById: FileRoutesById
 }
@@ -183,6 +258,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   KnowledgeRoute: typeof KnowledgeRoute
+  SupportHelpRoute: typeof SupportHelpRoute
+  SupportHowItWorksRoute: typeof SupportHowItWorksRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -257,11 +334,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/support/help': {
+      id: '/support/help'
+      path: '/support/help'
+      fullPath: '/support/help'
+      preLoaderRoute: typeof SupportHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support/how-it-works': {
+      id: '/support/how-it-works'
+      path: '/support/how-it-works'
+      fullPath: '/support/how-it-works'
+      preLoaderRoute: typeof SupportHowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/analysis/$id': {
       id: '/_authenticated/analysis/$id'
       path: '/analysis/$id'
       fullPath: '/analysis/$id'
       preLoaderRoute: typeof AuthenticatedAnalysisIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports/$id': {
+      id: '/_authenticated/reports/$id'
+      path: '/reports/$id'
+      fullPath: '/reports/$id'
+      preLoaderRoute: typeof AuthenticatedReportsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/scan/': {
@@ -278,6 +376,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedScanTypeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings/battery': {
+      id: '/_authenticated/settings/battery'
+      path: '/settings/battery'
+      fullPath: '/settings/battery'
+      preLoaderRoute: typeof AuthenticatedSettingsBatteryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings/notifications': {
+      id: '/_authenticated/settings/notifications'
+      path: '/settings/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings/privacy': {
+      id: '/_authenticated/settings/privacy'
+      path: '/settings/privacy'
+      fullPath: '/settings/privacy'
+      preLoaderRoute: typeof AuthenticatedSettingsPrivacyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -289,7 +408,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReportRoute: typeof AuthenticatedReportRoute
   AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
   AuthenticatedAnalysisIdRoute: typeof AuthenticatedAnalysisIdRoute
+  AuthenticatedReportsIdRoute: typeof AuthenticatedReportsIdRoute
   AuthenticatedScanTypeRoute: typeof AuthenticatedScanTypeRoute
+  AuthenticatedSettingsBatteryRoute: typeof AuthenticatedSettingsBatteryRoute
+  AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
+  AuthenticatedSettingsPrivacyRoute: typeof AuthenticatedSettingsPrivacyRoute
   AuthenticatedScanIndexRoute: typeof AuthenticatedScanIndexRoute
 }
 
@@ -301,7 +424,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReportRoute: AuthenticatedReportRoute,
   AuthenticatedSetupRoute: AuthenticatedSetupRoute,
   AuthenticatedAnalysisIdRoute: AuthenticatedAnalysisIdRoute,
+  AuthenticatedReportsIdRoute: AuthenticatedReportsIdRoute,
   AuthenticatedScanTypeRoute: AuthenticatedScanTypeRoute,
+  AuthenticatedSettingsBatteryRoute: AuthenticatedSettingsBatteryRoute,
+  AuthenticatedSettingsNotificationsRoute:
+    AuthenticatedSettingsNotificationsRoute,
+  AuthenticatedSettingsPrivacyRoute: AuthenticatedSettingsPrivacyRoute,
   AuthenticatedScanIndexRoute: AuthenticatedScanIndexRoute,
 }
 
@@ -313,6 +441,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   KnowledgeRoute: KnowledgeRoute,
+  SupportHelpRoute: SupportHelpRoute,
+  SupportHowItWorksRoute: SupportHowItWorksRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

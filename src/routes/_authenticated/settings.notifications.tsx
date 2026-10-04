@@ -60,7 +60,7 @@ function NotificationsPage() {
         {perm === "default" && <Button className="mt-3 h-11 w-full" onClick={enableBrowser}>Allow notifications</Button>}
         {perm === "granted" && (
           <label className="mt-3 flex min-h-11 items-center justify-between gap-3"><span className="text-sm">Show alerts on this device</span>
-            <Switch checked={prefs.push} onCheckedChange={(v) => save({ ...prefs, push: v })} aria-label="Show alerts on this device" /></label>
+            <Switch checked={!!prefs["push"]} onCheckedChange={(v) => save({ ...prefs, push: v })} aria-label="Show alerts on this device" /></label>
         )}
       </section>
       <h2 className="mb-2 mt-5 font-semibold">Alert preferences</h2>

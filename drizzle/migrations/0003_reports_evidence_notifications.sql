@@ -1,0 +1,10 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS notification_prefs jsonb NOT NULL DEFAULT '{"critical":true,"high":true,"medium":true,"low":false,"report_updates":true,"push":false}'::jsonb;
+ALTER TABLE public.reports ADD COLUMN IF NOT EXISTS reference text NOT NULL DEFAULT ('SR-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,8)));
+ALTER TABLE public.reports ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE public.report_evidence ADD COLUMN IF NOT EXISTS file_name text;
+ALTER TABLE public.report_evidence ADD COLUMN IF NOT EXISTS mime_type text;
+ALTER TABLE public.report_evidence ADD COLUMN IF NOT EXISTS size_bytes integer;
+CREATE INDEX IF NOT EXISTS report_evidence_report_idx ON public.report_evidence(report_id);
+CREATE POLICY "own evidence read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='report-evidence' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "own evidence upload" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='report-evidence' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "own evidence delete" ON storage.objects FOR DELETE TO authenticated USING (bucket_id='report-evidence' AND (storage.foldername(name))[1] = auth.uid()::text);

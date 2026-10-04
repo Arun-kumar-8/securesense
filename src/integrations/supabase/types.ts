@@ -221,6 +221,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          notification_prefs: Json
           onboarded: boolean
           protection: Json
         }
@@ -228,6 +229,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          notification_prefs?: Json
           onboarded?: boolean
           protection?: Json
         }
@@ -235,6 +237,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          notification_prefs?: Json
           onboarded?: boolean
           protection?: Json
         }
@@ -319,28 +322,37 @@ export type Database = {
       report_evidence: {
         Row: {
           created_at: string
+          file_name: string | null
           id: string
           kind: string
+          mime_type: string | null
           note: string | null
           report_id: string
+          size_bytes: number | null
           storage_path: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
+          file_name?: string | null
           id?: string
           kind?: string
+          mime_type?: string | null
           note?: string | null
           report_id: string
+          size_bytes?: number | null
           storage_path?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          file_name?: string | null
           id?: string
           kind?: string
+          mime_type?: string | null
           note?: string | null
           report_id?: string
+          size_bytes?: number | null
           storage_path?: string | null
           user_id?: string
         }
@@ -361,8 +373,10 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          reference: string
           status: string
           target: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
@@ -371,8 +385,10 @@ export type Database = {
           created_at?: string
           description: string
           id?: string
+          reference?: string
           status?: string
           target?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
@@ -381,8 +397,10 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          reference?: string
           status?: string
           target?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []

@@ -13,12 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as KnowledgeRouteImport } from './routes/knowledge'
+import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticated/activity'
 import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedProtectionRouteImport } from './routes/_authenticated/protection'
 import { Route as AuthenticatedReportRouteImport } from './routes/_authenticated/report'
 import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
+import { Route as AuthenticatedShareRouteImport } from './routes/_authenticated/share'
 import { Route as SupportHelpRouteImport } from './routes/support.help'
 import { Route as SupportHowItWorksRouteImport } from './routes/support.how-it-works'
 import { Route as AuthenticatedAnalysisIdRouteImport } from './routes/_authenticated/analysis.$id'
@@ -48,6 +51,11 @@ const KnowledgeRoute = KnowledgeRouteImport.update({
   path: '/knowledge',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedActivityRoute = AuthenticatedActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
   id: '/alerts',
   path: '/alerts',
@@ -68,6 +76,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProtectionRoute = AuthenticatedProtectionRouteImport.update({
+  id: '/protection',
+  path: '/protection',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedReportRoute = AuthenticatedReportRouteImport.update({
   id: '/report',
   path: '/report',
@@ -76,6 +89,11 @@ const AuthenticatedReportRoute = AuthenticatedReportRouteImport.update({
 const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedShareRoute = AuthenticatedShareRouteImport.update({
+  id: '/share',
+  path: '/share',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const SupportHelpRoute = SupportHelpRouteImport.update({
@@ -131,12 +149,15 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/knowledge': typeof KnowledgeRoute
+  '/activity': typeof AuthenticatedActivityRoute
   '/alerts': typeof AuthenticatedAlertsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/protection': typeof AuthenticatedProtectionRoute
   '/report': typeof AuthenticatedReportRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/share': typeof AuthenticatedShareRoute
   '/support/help': typeof SupportHelpRoute
   '/support/how-it-works': typeof SupportHowItWorksRoute
   '/analysis/$id': typeof AuthenticatedAnalysisIdRoute
@@ -151,12 +172,15 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/knowledge': typeof KnowledgeRoute
+  '/activity': typeof AuthenticatedActivityRoute
   '/alerts': typeof AuthenticatedAlertsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/protection': typeof AuthenticatedProtectionRoute
   '/report': typeof AuthenticatedReportRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/share': typeof AuthenticatedShareRoute
   '/support/help': typeof SupportHelpRoute
   '/support/how-it-works': typeof SupportHowItWorksRoute
   '/analysis/$id': typeof AuthenticatedAnalysisIdRoute
@@ -173,12 +197,15 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/knowledge': typeof KnowledgeRoute
+  '/_authenticated/activity': typeof AuthenticatedActivityRoute
   '/_authenticated/alerts': typeof AuthenticatedAlertsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/protection': typeof AuthenticatedProtectionRoute
   '/_authenticated/report': typeof AuthenticatedReportRoute
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
+  '/_authenticated/share': typeof AuthenticatedShareRoute
   '/support/help': typeof SupportHelpRoute
   '/support/how-it-works': typeof SupportHowItWorksRoute
   '/_authenticated/analysis/$id': typeof AuthenticatedAnalysisIdRoute
@@ -195,12 +222,15 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/knowledge'
+    | '/activity'
     | '/alerts'
     | '/dashboard'
     | '/history'
     | '/profile'
+    | '/protection'
     | '/report'
     | '/setup'
+    | '/share'
     | '/support/help'
     | '/support/how-it-works'
     | '/analysis/$id'
@@ -215,12 +245,15 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/knowledge'
+    | '/activity'
     | '/alerts'
     | '/dashboard'
     | '/history'
     | '/profile'
+    | '/protection'
     | '/report'
     | '/setup'
+    | '/share'
     | '/support/help'
     | '/support/how-it-works'
     | '/analysis/$id'
@@ -236,12 +269,15 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/knowledge'
+    | '/_authenticated/activity'
     | '/_authenticated/alerts'
     | '/_authenticated/dashboard'
     | '/_authenticated/history'
     | '/_authenticated/profile'
+    | '/_authenticated/protection'
     | '/_authenticated/report'
     | '/_authenticated/setup'
+    | '/_authenticated/share'
     | '/support/help'
     | '/support/how-it-works'
     | '/_authenticated/analysis/$id'
@@ -292,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/activity': {
+      id: '/_authenticated/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AuthenticatedActivityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/alerts': {
       id: '/_authenticated/alerts'
       path: '/alerts'
@@ -320,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/protection': {
+      id: '/_authenticated/protection'
+      path: '/protection'
+      fullPath: '/protection'
+      preLoaderRoute: typeof AuthenticatedProtectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/report': {
       id: '/_authenticated/report'
       path: '/report'
@@ -332,6 +382,13 @@ declare module '@tanstack/react-router' {
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof AuthenticatedSetupRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/share': {
+      id: '/_authenticated/share'
+      path: '/share'
+      fullPath: '/share'
+      preLoaderRoute: typeof AuthenticatedShareRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/support/help': {
@@ -401,12 +458,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedActivityRoute: typeof AuthenticatedActivityRoute
   AuthenticatedAlertsRoute: typeof AuthenticatedAlertsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedProtectionRoute: typeof AuthenticatedProtectionRoute
   AuthenticatedReportRoute: typeof AuthenticatedReportRoute
   AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
+  AuthenticatedShareRoute: typeof AuthenticatedShareRoute
   AuthenticatedAnalysisIdRoute: typeof AuthenticatedAnalysisIdRoute
   AuthenticatedReportsIdRoute: typeof AuthenticatedReportsIdRoute
   AuthenticatedScanTypeRoute: typeof AuthenticatedScanTypeRoute
@@ -417,12 +477,15 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedActivityRoute: AuthenticatedActivityRoute,
   AuthenticatedAlertsRoute: AuthenticatedAlertsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedProtectionRoute: AuthenticatedProtectionRoute,
   AuthenticatedReportRoute: AuthenticatedReportRoute,
   AuthenticatedSetupRoute: AuthenticatedSetupRoute,
+  AuthenticatedShareRoute: AuthenticatedShareRoute,
   AuthenticatedAnalysisIdRoute: AuthenticatedAnalysisIdRoute,
   AuthenticatedReportsIdRoute: AuthenticatedReportsIdRoute,
   AuthenticatedScanTypeRoute: AuthenticatedScanTypeRoute,

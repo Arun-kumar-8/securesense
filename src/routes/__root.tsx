@@ -101,6 +101,23 @@ function RootComponent() {
     if (t) document.documentElement.dataset["theme"] = t;
   }, []);
   useEffect(() => {
+    // Event-driven background bridge: no polling. Flush the offline queue on reconnect or SW background sync.
+    let cancelled = false;
+    const flush = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session || cancelled) return;
+      const { flushQueue } = await import("@/lib/pwa-client");
+      const n = await flushQueue();
+      if (n) queryClient.invalidateQueries();
+    };
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === "flush-queue") void flush(); };
+    import("@/lib/pwa-client").then((m) => m.registerServiceWorker()).catch(() => {});
+    window.addEventListener("online", flush);
+    navigator.serviceWorker?.addEventListener("message", onMsg);
+    void flush();
+    return () => { cancelled = true; window.removeEventListener("online", flush); navigator.serviceWorker?.removeEventListener("message", onMsg); };
+  }, [queryClient]);
+  useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();

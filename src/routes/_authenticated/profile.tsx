@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, ShieldCheck, BookOpen, Flag, Lock, Trash2, LogOut, BatteryMedium } from "lucide-react";
+import { ChevronRight, ShieldCheck, BookOpen, Flag, Lock, Trash2, LogOut, BatteryMedium, Bell, Activity, CircleHelp, Info } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
@@ -56,6 +56,13 @@ function Profile() {
         <Link to="/setup" className={row}><ShieldCheck className="h-5 w-5 text-primary" /><span className="flex-1">Protection settings</span><ChevronRight className="h-4 w-4" /></Link>
         <Link to="/knowledge" className={row}><BookOpen className="h-5 w-5 text-primary" /><span className="flex-1">Scam knowledge base</span><ChevronRight className="h-4 w-4" /></Link>
         <Link to="/report" className={row}><Flag className="h-5 w-5 text-primary" /><span className="flex-1">Report suspicious activity</span><ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/protection" className={row}><ShieldCheck className="h-5 w-5 text-primary" /><span className="flex-1">Live protection</span><ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/activity" className={row}><Activity className="h-5 w-5 text-primary" /><span className="flex-1">Background activity</span><ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/settings/notifications" className={row}><Bell className="h-5 w-5 text-primary" /><span className="flex-1">Notification settings</span><ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/settings/battery" className={row}><BatteryMedium className="h-5 w-5 text-primary" /><span className="flex-1">Battery & performance</span><ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/settings/privacy" className={row}><Lock className="h-5 w-5 text-primary" /><span className="flex-1">Privacy center</span><ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/support/help" className={row}><CircleHelp className="h-5 w-5 text-primary" /><span className="flex-1">Help & FAQ</span><ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/support/how-it-works" className={row}><Info className="h-5 w-5 text-primary" /><span className="flex-1">How SecureSense works</span><ChevronRight className="h-4 w-4" /></Link>
       </div>
       <ThemePicker />
       <IntegrationStatus />

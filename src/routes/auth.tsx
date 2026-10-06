@@ -62,6 +62,7 @@ function AuthPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-10">
       <ShieldCheck className="mb-4 h-12 w-12 text-primary" />
+      <p className="mb-2 text-lg font-semibold">SecureSense</p>
       <h1 className="text-2xl font-bold">{mode === "in" ? "Welcome back" : "Create your account"}</h1>
       <p className="mt-1 text-muted-foreground">Your protection, synced securely.</p>
       <Button variant="secondary" size="lg" className="mt-8 h-12 text-base" onClick={google}>

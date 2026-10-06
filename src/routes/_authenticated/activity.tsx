@@ -4,6 +4,7 @@ import { Activity, Share2, ClipboardCheck, CloudUpload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { RiskBadge } from "@/components/RiskBadge";
+import { PageLoading, PageError } from "@/components/PageState";
 
 export const Route = createFileRoute("/_authenticated/activity")({
   head: () => ({ meta: [{ title: "Background Activity – SecureSense" }, { name: "description", content: "Log of items SecureSense checked from sharing, clipboard and offline queue." }] }),
@@ -14,13 +15,13 @@ const ICON = { share: Share2, clipboard: ClipboardCheck, queued_scan: CloudUploa
 const LABEL: Record<string, string> = { share: "Shared to SecureSense", clipboard: "Clipboard check", queued_scan: "Queued offline check" };
 
 function ActivityPage() {
-  const { data: events = [], isLoading } = useQuery({
+  const { data: events = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["background-events"],
-    queryFn: async () => (await supabase.from("background_events").select("*").order("created_at", { ascending: false }).limit(100)).data ?? [],
+    queryFn: async () => { const { data, error } = await supabase.from("background_events").select("*").order("created_at", { ascending: false }).limit(100); if (error) throw error; return data ?? []; },
   });
   return (
     <AppShell title="Activity" back>
-      {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : events.length === 0 ? (
+      {isLoading ? <PageLoading /> : isError ? <PageError retry={() => { void refetch(); }} /> : events.length === 0 ? (
         <div className="py-12 text-center text-muted-foreground">
           <Activity className="mx-auto h-10 w-10" />
           <p className="mt-3">No background activity yet.</p>

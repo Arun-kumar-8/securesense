@@ -20,15 +20,17 @@ function Welcome() {
   const navigate = useNavigate();
   const [splash, setSplash] = useState(true);
   useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => { if (!cancelled) setSplash(false); }, 700);
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard", replace: true });
-      else setTimeout(() => setSplash(false), 700);
-    });
+      if (!cancelled && data.session) navigate({ to: "/dashboard", replace: true });
+    }).catch(() => { if (!cancelled) setSplash(false); });
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [navigate]);
 
   if (splash)
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+      <div role="status" aria-label="Loading SecureSense" className="flex min-h-screen flex-col items-center justify-center gap-4">
         <ShieldCheck className="h-20 w-20 animate-pulse text-primary" />
         <p className="text-2xl font-bold">SecureSense</p>
         <p className="text-sm text-muted-foreground">A Digital Deception Shield</p>
@@ -47,7 +49,8 @@ function Welcome() {
         <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/15">
           <ShieldCheck className="h-9 w-9 text-primary" />
         </div>
-        <h1 className="text-3xl font-extrabold leading-tight">Stop scams <span className="text-primary">before</span> they reach your wallet.</h1>
+         <p className="mb-3 text-lg font-semibold">SecureSense</p>
+         <h1 className="text-3xl font-extrabold leading-tight">Stop scams <span className="text-primary">before</span> they reach your wallet.</h1>
         <p className="mt-3 text-muted-foreground">SecureSense detects, explains and warns you about phishing, fraud messages and malicious apps.</p>
         <ul className="mt-8 space-y-4">
           {points.map(({ icon: I, t }) => (

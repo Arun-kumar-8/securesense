@@ -10,8 +10,8 @@ const THEMES = [
 ] as const;
 
 export function ThemePicker() {
-  const [theme, setTheme] = useState("light");
-  useEffect(() => setTheme(localStorage.getItem("ss-theme") ?? "light"), []);
+  const [theme, setTheme] = useState("dark");
+  useEffect(() => setTheme(localStorage.getItem("ss-theme") ?? "dark"), []);
   function pick(id: string) {
     setTheme(id);
     localStorage.setItem("ss-theme", id);

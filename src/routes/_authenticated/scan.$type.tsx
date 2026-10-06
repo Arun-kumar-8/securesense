@@ -83,7 +83,7 @@ function ScanInput() {
   if (busy)
     return (
       <AppShell title="Analyzing" >
-        <div className="flex flex-col items-center py-10">
+        <div role="status" aria-live="polite" aria-label="Analyzing content" className="flex flex-col items-center py-10">
           <Loader2 className="h-14 w-14 animate-spin text-primary" />
           <p className="mt-4 text-lg font-semibold">Checking for deception…</p>
           <ul className="mt-8 w-full space-y-3">
@@ -104,7 +104,7 @@ function ScanInput() {
       {type === "screenshot" && (
         <label className="mb-4 flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-card p-4 text-center">
           {image ? <img src={image} alt="Selected screenshot" className="max-h-64 rounded-lg" /> : (<><Upload className="h-8 w-8 text-primary" /><span className="text-sm">Tap to upload a screenshot</span></>)}
-          <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+          <input aria-label="Upload screenshot" type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
       )}
       {type === "apk" && (
@@ -112,7 +112,7 @@ function ScanInput() {
           <Upload className="h-8 w-8 text-primary" />
           <span className="text-sm">{apk ? <span className="font-mono">{apk.name} · {(apk.size / 1048576).toFixed(1)} MB</span> : "Tap to upload an APK file (max 30 MB)"}</span>
           <span className="text-xs text-muted-foreground">Or describe the app below instead</span>
-          <input type="file" accept=".apk,application/vnd.android.package-archive" className="sr-only" onChange={(e) => onApk(e.target.files?.[0])} />
+          <input aria-label="Upload APK" type="file" accept=".apk,application/vnd.android.package-archive" className="sr-only" onChange={(e) => onApk(e.target.files?.[0])} />
         </label>
       )}
       <Textarea

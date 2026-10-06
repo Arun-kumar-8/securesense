@@ -9,6 +9,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { SERVICES, statusOf, overallStatus } from "@/lib/protection";
 import { SCAN_TYPES, type ScanType } from "@/lib/risk";
 import { cn } from "@/lib/utils";
+import { PageLoading, PageError } from "@/components/PageState";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard – SecureSense" }, { name: "description", content: "Your protection status and recent activity." }] }),
@@ -22,9 +23,9 @@ function Dashboard() {
     if (profile && !profile.onboarded) navigate({ to: "/setup", replace: true });
   }, [profile, navigate]);
 
-  const { data: scans = [] } = useQuery({
+  const { data: scans = [], isPending, isError, refetch } = useQuery({
     queryKey: ["scans"],
-    queryFn: async () => (await supabase.from("scans").select("id,scan_type,input,risk_score,risk_level,threat_category,created_at").order("created_at", { ascending: false }).limit(200)).data ?? [],
+    queryFn: async () => { const { data, error } = await supabase.from("scans").select("id,scan_type,input,risk_score,risk_level,threat_category,created_at").order("created_at", { ascending: false }).limit(200); if (error) throw error; return data ?? []; },
   });
 
   const prefs = profile?.protection ?? {};
@@ -58,7 +59,7 @@ function Dashboard() {
       <section className="mt-4 grid grid-cols-2 gap-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-border bg-card shadow-sm p-4">
-            <p className="font-mono text-2xl font-bold">{s.value}</p>
+            <p className="font-mono text-2xl font-bold">{isPending || isError ? "–" : s.value}</p>
             <p className="text-sm text-muted-foreground">{s.label}</p>
           </div>
         ))}
@@ -84,9 +85,9 @@ function Dashboard() {
 
       <div className="mb-3 mt-6 flex items-center justify-between">
         <h2 className="font-semibold">Recent activity</h2>
-        <Link to="/history" className="text-sm text-primary">See all</Link>
+        <Link to="/history" className="inline-flex min-h-11 items-center text-sm text-primary">See all</Link>
       </div>
-      {scans.length === 0 ? (
+      {isPending ? <PageLoading /> : isError ? <PageError retry={() => { void refetch(); }} /> : scans.length === 0 ? (
         <p className="rounded-2xl border border-border bg-card shadow-sm p-4 text-sm text-muted-foreground">No scans yet. Try checking a suspicious link or message above.</p>
       ) : (
         <ul className="space-y-2">

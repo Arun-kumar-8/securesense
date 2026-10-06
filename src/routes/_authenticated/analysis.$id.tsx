@@ -7,6 +7,7 @@ import { RiskBadge, RiskGauge } from "@/components/RiskBadge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { SCAN_TYPES, type ScanType } from "@/lib/risk";
+import { PageLoading, PageError } from "@/components/PageState";
 
 export const Route = createFileRoute("/_authenticated/analysis/$id")({
   head: () => ({ meta: [{ title: "Risk Analysis – SecureSense" }, { name: "description", content: "Explainable risk assessment with evidence and recommendations." }] }),
@@ -29,13 +30,14 @@ type Result = {
 
 function Analysis() {
   const { id } = Route.useParams();
-  const { data: scan, isLoading } = useQuery({
+  const { data: scan, isLoading, isError, refetch } = useQuery({
     queryKey: ["scan", id],
-    queryFn: async () => (await supabase.from("scans").select("*").eq("id", id).maybeSingle()).data,
+    queryFn: async () => { const { data, error } = await supabase.from("scans").select("*").eq("id", id).maybeSingle(); if (error) throw error; return data; },
   });
 
-  if (isLoading) return <AppShell title="Risk Analysis" back><p className="text-muted-foreground">Loading…</p></AppShell>;
-  if (!scan) return <AppShell title="Risk Analysis" back><p>Analysis not found.</p></AppShell>;
+  if (isLoading) return <AppShell title="Risk Analysis" back><PageLoading /></AppShell>;
+  if (isError) return <AppShell title="Risk Analysis" back><PageError retry={() => { void refetch(); }} /></AppShell>;
+  if (!scan) return <AppShell title="Risk Analysis" back><p>Analysis not found.</p><Button asChild variant="outline" className="mt-4"><Link to="/history">Back to history</Link></Button></AppShell>;
   const r = scan.result as unknown as Result;
   const danger = scan.risk_score >= 40;
 

@@ -6,3 +6,7 @@
 - [x] Threat-intel providers (VT, GSB, URLScan, AbuseIPDB)
 - [x] pgvector RAG knowledge search with keyword fallback
 - [x] Real APK upload + static manifest analysis
+- [ ] Official logo and derived PWA icons — blocked: logo image not supplied in available uploads
+- [ ] Branding, dark default theme and shared mobile/desktop polish
+- [ ] Reachable existing pages, history reports and page states
+- [ ] Browser verification and automatic build-error checks

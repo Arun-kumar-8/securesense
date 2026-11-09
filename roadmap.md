@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Phase 2 AI engine: real validated model requests, agent orchestration, failure handling, usage tracking and status monitoring
 - [x] Backend foundation tables (protection settings, agents, evidence, events, KB, indicators, embeddings, push)
 - [x] Integration status (clear "unavailable" when external keys missing)
 - [x] Theme picker (multiple color themes) in Profile

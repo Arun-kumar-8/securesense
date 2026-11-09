@@ -29,6 +29,20 @@
       "when": 1791133426423,
       "tag": "0003_reports_evidence_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794248939018,
+      "tag": "0004_ai_gateway_runtime_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794248963310,
+      "tag": "0005_ai_gateway_usage_tracking",
+      "breakpoints": true
     }
   ]
 }

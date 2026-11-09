@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_gateway_runs: {
+        Row: {
+          agent: string
+          created_at: string
+          duration_ms: number
+          endpoint: string
+          failure_class: string | null
+          http_status: number | null
+          id: string
+          input_tokens: number | null
+          model: string
+          output_tokens: number | null
+          provider: string
+          run_id: string | null
+          status: string
+          total_tokens: number | null
+        }
+        Insert: {
+          agent: string
+          created_at?: string
+          duration_ms?: number
+          endpoint: string
+          failure_class?: string | null
+          http_status?: number | null
+          id?: string
+          input_tokens?: number | null
+          model: string
+          output_tokens?: number | null
+          provider: string
+          run_id?: string | null
+          status: string
+          total_tokens?: number | null
+        }
+        Update: {
+          agent?: string
+          created_at?: string
+          duration_ms?: number
+          endpoint?: string
+          failure_class?: string | null
+          http_status?: number | null
+          id?: string
+          input_tokens?: number | null
+          model?: string
+          output_tokens?: number | null
+          provider?: string
+          run_id?: string | null
+          status?: string
+          total_tokens?: number | null
+        }
+        Relationships: []
+      }
+      ai_gateway_status: {
+        Row: {
+          endpoint: string
+          http_status: number | null
+          last_failure_at: string | null
+          last_run_id: string | null
+          last_success_at: string | null
+          model: string
+          provider: string
+          safe_message: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          endpoint: string
+          http_status?: number | null
+          last_failure_at?: string | null
+          last_run_id?: string | null
+          last_success_at?: string | null
+          model: string
+          provider: string
+          safe_message?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          endpoint?: string
+          http_status?: number | null
+          last_failure_at?: string | null
+          last_run_id?: string | null
+          last_success_at?: string | null
+          model?: string
+          provider?: string
+          safe_message?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       alerts: {
         Row: {
           created_at: string

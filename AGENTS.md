@@ -11,3 +11,4 @@
 
 - Keep shared loading and retry states in PageState so private data errors never appear as empty successful lists.
 - Keep PWA artwork derived from the official supplied logo; do not create substitute brand assets when the source is missing.
+- Keep AI Gateway calls server-only and record validated per-agent results, safe failure status, model identity, run correlation, duration, and returned usage; only completed validated LLM outputs count as AI analysis.

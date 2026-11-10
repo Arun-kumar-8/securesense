@@ -17,6 +17,7 @@ export type Database = {
       ai_gateway_runs: {
         Row: {
           agent: string
+          attempts: number
           created_at: string
           duration_ms: number
           endpoint: string
@@ -33,6 +34,7 @@ export type Database = {
         }
         Insert: {
           agent: string
+          attempts?: number
           created_at?: string
           duration_ms?: number
           endpoint: string
@@ -49,6 +51,7 @@ export type Database = {
         }
         Update: {
           agent?: string
+          attempts?: number
           created_at?: string
           duration_ms?: number
           endpoint?: string

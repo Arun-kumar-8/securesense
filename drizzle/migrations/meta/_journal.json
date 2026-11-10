@@ -43,6 +43,13 @@
       "when": 1794248963310,
       "tag": "0005_ai_gateway_usage_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794306717796,
+      "tag": "0006_ai_gateway_retry_tracking",
+      "breakpoints": true
     }
   ]
 }

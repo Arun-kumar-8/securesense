@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { AgentResult } from "./types";
-import { AGENT_SCHEMA, callJson, clamp } from "./llm.server";
+import { AGENT_SCHEMA, callJson, clamp, type AiExecutionContext } from "./llm.server";
 import { KNOWLEDGE_BASE, retrieveSimilar } from "../knowledge";
 
 const EMBED_MODEL = "google/gemini-embedding-2";
@@ -71,7 +71,7 @@ async function vectorSearch(supabase: SupabaseClient<Database>, text: string): P
 }
 
 // RAG Knowledge Agent: embedding → pgvector search → AI reasoning over retrieved context. Falls back to keyword matching.
-export async function ragAgent(supabase: SupabaseClient<Database>, text: string): Promise<{ result: AgentResult; cases: RagMatch[] }> {
+export async function ragAgent(context: AiExecutionContext, supabase: SupabaseClient<Database>, text: string): Promise<{ result: AgentResult; cases: RagMatch[] }> {
   let cases = await vectorSearch(supabase, text);
   const method = cases ? "vector" : "keyword";
   if (!cases) cases = retrieveSimilar(text).slice(0, 3).map((c) => ({
@@ -92,12 +92,21 @@ export async function ragAgent(supabase: SupabaseClient<Database>, text: string)
     const kb = KNOWLEDGE_BASE.find((k) => k.id === c.slug);
     return `[${i + 1}] ${c.title} (${c.type}; ${c.verified ? "verified" : "unverified"}${c.similarity !== null ? `; similarity ${c.similarity}` : ""})\n${kb ? docText(kb) : c.description}`;
   }).join("\n\n");
-  const raw = await callJson<Omit<AgentResult, "agentName" | "status">>({
+  const { data: raw, call } = await callJson<Omit<AgentResult, "agentName" | "status">>({
+    context,
+    agent: "RAG Knowledge",
     name: "rag_knowledge", schema: AGENT_SCHEMA,
     system: "You are the SecureSense RAG Knowledge Agent. Compare the content to the retrieved verified scam cases. Only count a case as relevant if the content genuinely shares its tactics; retrieval similarity alone is not proof. Scores 0-100. Cite cases by title in evidence. Plain language. extractedText: null.",
     user: `CONTENT:\n"""${text.slice(0, 6000)}"""\n\nRETRIEVED KNOWLEDGE:\n${ctx}`,
   });
-  if (!raw) return { result: base, cases };
+  if (!raw) return {
+    cases,
+    result: {
+      ...base,
+      status: call.status === "unavailable" ? "unavailable" : "error",
+      explanation: `${base.explanation} AI comparison is ${call.status === "unavailable" ? "unavailable" : "not available"}; these are retrieval matches only, not AI-confirmed findings.`,
+    },
+  };
   return {
     cases,
     result: {

@@ -23,6 +23,19 @@ export type FinalAssessment = {
   recommendations: string[];
   agentResults: AgentResult[];
   aiUsed: boolean;
+  aiStatus: "available" | "unavailable" | "error" | "blocked";
+  aiProvider: string;
+  aiModel: string;
+  aiCalls: {
+    agent: string;
+    status: string;
+    durationMs: number;
+    httpStatus: number | null;
+    failureClass?: string;
+    inputTokens: number | null;
+    outputTokens: number | null;
+    totalTokens: number | null;
+  }[];
 };
 
 export type AgentInput = { type: string; content: string; image?: string | undefined; apkSummary?: string | undefined; apkScore?: number | undefined; apkIndicators?: string[] | undefined };

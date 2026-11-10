@@ -1,0 +1,1 @@
+ALTER TABLE public.ai_gateway_runs ADD COLUMN attempts integer NOT NULL DEFAULT 1;

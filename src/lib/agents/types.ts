@@ -32,6 +32,7 @@ export type FinalAssessment = {
     status: string;
     durationMs: number;
     attempts: number;
+    attempts: number;
     httpStatus: number | null;
     failureClass?: string;
     inputTokens: number | null;

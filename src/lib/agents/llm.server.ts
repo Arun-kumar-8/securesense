@@ -86,20 +86,20 @@ function isType(value: unknown, type: unknown): boolean {
 }
 
 function validateSchema(value: unknown, schema: Record<string, unknown>, path = "output"): string | null {
-  const type = schema.type;
+  const type = schema["type"];
   if (Array.isArray(type)) {
     if (!type.some((t) => isType(value, t))) return `${path} has an unexpected type`;
   } else if (typeof type === "string" && !isType(value, type)) {
     return `${path} has an unexpected type`;
   }
-  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) return `${path} is outside the allowed values`;
+  if (Array.isArray(schema["enum"]) && !schema["enum"].includes(value)) return `${path} is outside the allowed values`;
   if (type === "object" || (Array.isArray(type) && type.includes("object"))) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return `${path} must be an object`;
     const record = value as Record<string, unknown>;
-    const properties = (schema.properties ?? {}) as Record<string, Record<string, unknown>>;
-    const required = Array.isArray(schema.required) ? schema.required as string[] : [];
+    const properties = (schema["properties"] ?? {}) as Record<string, Record<string, unknown>>;
+    const required = Array.isArray(schema["required"]) ? schema["required"] as string[] : [];
     for (const key of required) if (!(key in record)) return `${path}.${key} is required`;
-    if (schema.additionalProperties === false && Object.keys(record).some((key) => !(key in properties))) return `${path} has an unexpected field`;
+    if (schema["additionalProperties"] === false && Object.keys(record).some((key) => !(key in properties))) return `${path} has an unexpected field`;
     for (const [key, child] of Object.entries(properties)) {
       if (key in record) {
         const issue = validateSchema(record[key], child, `${path}.${key}`);
@@ -107,9 +107,9 @@ function validateSchema(value: unknown, schema: Record<string, unknown>, path = 
       }
     }
   }
-  if (type === "array" && Array.isArray(value) && schema.items && typeof schema.items === "object") {
+  if (type === "array" && Array.isArray(value) && schema["items"] && typeof schema["items"] === "object") {
     for (const [index, item] of value.entries()) {
-      const issue = validateSchema(item, schema.items as Record<string, unknown>, `${path}[${index}]`);
+      const issue = validateSchema(item, schema["items"] as Record<string, unknown>, `${path}[${index}]`);
       if (issue) return issue;
     }
   }
@@ -136,8 +136,7 @@ async function persistStatus(context: AiExecutionContext, status: string, messag
       http_status: httpStatus,
       safe_message: message,
       last_run_id: context.runId,
-      last_success_at: status === "available" ? now : undefined,
-      last_failure_at: status === "available" || status === "not_tested" ? undefined : now,
+      ...(status === "available" ? { last_success_at: now } : { last_failure_at: now }),
       updated_at: now,
     }, { onConflict: "provider" });
   } catch (error) {
@@ -169,7 +168,7 @@ async function persistCall(context: AiExecutionContext, call: AiCallRecord) {
   }
 }
 
-export function hasSuccessfulAiOutput(calls: Pick<AiCallRecord, "status">[]): boolean {
+export function hasSuccessfulAiOutput(calls: Pick<AiCallRecord, "status" | "agent">[]): boolean {
   return calls.some((call) => call.status === "success" && call.agent !== "RAG Embeddings");
 }
 
@@ -306,7 +305,7 @@ export async function callJson<T>(opts: CallOptions): Promise<CallJsonResult<T>>
 
   const content = [
     { type: "input_text" as const, text: opts.user },
-    ...(opts.image ? [{ type: "input_image" as const, image_url: opts.image }] : []),
+    ...(opts.image ? [{ type: "input_image" as const, image_url: opts.image, detail: "auto" as const }] : []),
   ];
 
   try {
@@ -314,8 +313,6 @@ export async function callJson<T>(opts: CallOptions): Promise<CallJsonResult<T>>
       model: MODEL,
       instructions: opts.system,
       input: [{ role: "user", content }],
-      stream: true,
-      store: false,
       reasoning: { effort: "low", summary: "auto" },
       include: ["reasoning.encrypted_content"],
       text: { format: { type: "json_schema", name: opts.name, schema: opts.schema, strict: true } },

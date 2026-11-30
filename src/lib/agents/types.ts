@@ -26,10 +26,12 @@ export type FinalAssessment = {
   aiStatus: "available" | "unavailable" | "error" | "blocked";
   aiProvider: string;
   aiModel: string;
+  aiRunId: string;
   aiCalls: {
     agent: string;
     status: string;
     durationMs: number;
+    attempts: number;
     httpStatus: number | null;
     failureClass?: string;
     inputTokens: number | null;

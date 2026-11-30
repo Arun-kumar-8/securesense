@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { AgentResult } from "./types";
-import { AGENT_SCHEMA, callJson, clamp, type AiExecutionContext } from "./llm.server";
+import { AGENT_SCHEMA, callJson, clamp, embedText, type AiExecutionContext } from "./llm.server";
 import { KNOWLEDGE_BASE, retrieveSimilar } from "../knowledge";
 
 const EMBED_MODEL = "google/gemini-embedding-2";
@@ -13,31 +13,14 @@ export type RagMatch = {
   method: "vector" | "keyword";
 };
 
-async function embed(inputs: string[]): Promise<number[][] | null> {
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key || !inputs.length) return null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const r = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Lovable-API-Key": key, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
-        body: JSON.stringify({ model: EMBED_MODEL, input: inputs }),
-      });
-      if (r.status === 429 || r.status >= 500) { await new Promise((s) => setTimeout(s, 800 + Math.random() * 700)); continue; }
-      if (!r.ok) { console.error("embedding error", r.status, await r.text()); return null; }
-      const j = (await r.json()) as { data: { index: number; embedding: number[] }[] };
-      return [...j.data].sort((a, b) => a.index - b.index).map((d) => d.embedding);
-    } catch (e) { console.error("embedding fetch", e); return null; }
-  }
-  return null;
-}
+const embed = (context: AiExecutionContext, inputs: string[], purpose: string) => embedText(context, inputs, purpose);
 
 const docText = (e: (typeof KNOWLEDGE_BASE)[number]) =>
   `${e.type}: ${e.title}\n${e.description}\nExample: ${e.example}\nWarning signs: ${e.warningSigns.join("; ")}\nAttacker behaviour: ${e.attackerBehavior}`;
 
 let indexed: Promise<void> | null = null;
 // Syncs the built-in verified scam library into knowledge_base and embeds any rows missing a vector.
-export function ensureKnowledgeIndexed() {
+export function ensureKnowledgeIndexed(context: AiExecutionContext) {
   indexed ??= (async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("knowledge_base").upsert(KNOWLEDGE_BASE.map((e) => ({
@@ -48,18 +31,20 @@ export function ensureKnowledgeIndexed() {
     const { data: missing } = await supabaseAdmin.from("knowledge_base")
       .select("id, title, scam_type, category, description, example, warning_signs, attacker_behavior").is("embedding", null).limit(50);
     if (!missing?.length) return;
-    const vecs = await embed(missing.map((m) => `${m.scam_type ?? m.category}: ${m.title}\n${m.description}\nExample: ${m.example ?? ""}\nWarning signs: ${m.warning_signs.join("; ")}\nAttacker behaviour: ${m.attacker_behavior ?? ""}`));
+    const vecs = await embed(context, missing.map((m) => `${m.scam_type ?? m.category}: ${m.title}\n${m.description}\nExample: ${m.example ?? ""}\nWarning signs: ${m.warning_signs.join("; ")}\nAttacker behaviour: ${m.attacker_behavior ?? ""}`), "knowledge_base_indexing");
     if (!vecs) throw new Error("embeddings unavailable");
-    await Promise.all(missing.map((m, i) => supabaseAdmin.from("knowledge_base")
+    const updated = await Promise.all(missing.map((m, i) => supabaseAdmin.from("knowledge_base")
       .update({ embedding: JSON.stringify(vecs[i]), embedding_model: EMBED_MODEL, updated_at: new Date().toISOString() }).eq("id", m.id)));
+    const failed = updated.find((r) => r.error);
+    if (failed?.error) throw new Error("knowledge embeddings could not be saved");
   })().catch((e) => { indexed = null; throw e; });
   return indexed;
 }
 void docText;
 
-async function vectorSearch(supabase: SupabaseClient<Database>, text: string): Promise<RagMatch[] | null> {
-  try { await ensureKnowledgeIndexed(); } catch (e) { console.error("KB index", e); return null; }
-  const v = await embed([text.slice(0, 8000)]);
+async function vectorSearch(context: AiExecutionContext, supabase: SupabaseClient<Database>, text: string): Promise<RagMatch[] | null> {
+  try { await ensureKnowledgeIndexed(context); } catch (e) { console.error("KB index unavailable", e instanceof Error ? e.name : "unknown"); return null; }
+  const v = await embed(context, [text.slice(0, 8000)], "scan_knowledge_search");
   if (!v?.[0]) return null;
   const { data, error } = await supabase.rpc("match_knowledge_base", { query_embedding: JSON.stringify(v[0]), match_count: 3, min_similarity: MIN_SIMILARITY });
   if (error) { console.error("match_knowledge_base", error.message); return null; }
@@ -72,7 +57,7 @@ async function vectorSearch(supabase: SupabaseClient<Database>, text: string): P
 
 // RAG Knowledge Agent: embedding → pgvector search → AI reasoning over retrieved context. Falls back to keyword matching.
 export async function ragAgent(context: AiExecutionContext, supabase: SupabaseClient<Database>, text: string): Promise<{ result: AgentResult; cases: RagMatch[] }> {
-  let cases = await vectorSearch(supabase, text);
+  let cases = await vectorSearch(context, supabase, text);
   const method = cases ? "vector" : "keyword";
   if (!cases) cases = retrieveSimilar(text).slice(0, 3).map((c) => ({
     id: c.id, slug: c.id, title: c.title, type: c.type, description: c.description,

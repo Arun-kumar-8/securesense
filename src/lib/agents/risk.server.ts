@@ -51,10 +51,12 @@ export async function riskAgent(context: AiExecutionContext, type: string, agent
     aiStatus: context.blockedThisRun ? "blocked" : aiUsed ? "available" : context.calls.some((call) => call.status === "error" || call.status === "invalid_output" || call.status === "refused") ? "error" : "unavailable",
     aiProvider: "Lovable AI Gateway",
     aiModel: "openai/gpt-6-astra",
+    aiRunId: context.runId,
     aiCalls: context.calls.map((call) => ({
       agent: call.agent,
       status: call.status,
       durationMs: call.durationMs,
+      attempts: call.attempts,
       httpStatus: call.httpStatus,
       ...(call.failureClass ? { failureClass: call.failureClass } : {}),
       inputTokens: call.usage.inputTokens,

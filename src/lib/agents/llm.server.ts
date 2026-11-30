@@ -116,6 +116,10 @@ function validateSchema(value: unknown, schema: Record<string, unknown>, path = 
   return null;
 }
 
+export function validateStructuredOutput(value: unknown, schema: Record<string, unknown>): boolean {
+  return validateSchema(value, schema) === null;
+}
+
 function emptyUsage(): AiUsage {
   return { inputTokens: null, outputTokens: null, totalTokens: null };
 }

@@ -27,7 +27,22 @@ export async function performScan(context: Ctx, data: Data, apk?: ApkReport) {
     similar_cases: cases.map((c) => ({ id: c.id, title: c.title, type: c.type, description: c.description, similarity: c.similarity, source: c.source, verified: c.verified, method: c.method })),
     providers: providers.map(({ cached: _c, ...p }) => p),
     apk: apk ?? undefined,
-    pipeline: { local_score: local.score, ai_used: final.aiUsed, rag_matches: cases.length, rag_method: cases[0]?.method ?? null },
+    pipeline: {
+      local_score: local.score,
+      ai_used: final.aiUsed,
+      ai_status: final.aiStatus,
+      ai_provider: final.aiProvider,
+      ai_model: final.aiModel,
+      ai_run_id: final.aiRunId,
+      ai_attempts: final.aiCalls.reduce((sum, call) => sum + call.attempts, 0),
+      ai_duration_ms: final.aiCalls.reduce((sum, call) => sum + call.durationMs, 0),
+      ai_input_tokens: final.aiCalls.reduce((sum, call) => sum + (call.inputTokens ?? 0), 0),
+      ai_output_tokens: final.aiCalls.reduce((sum, call) => sum + (call.outputTokens ?? 0), 0),
+      ai_total_tokens: final.aiCalls.reduce((sum, call) => sum + (call.totalTokens ?? 0), 0),
+      ai_calls: final.aiCalls,
+      rag_matches: cases.length,
+      rag_method: cases[0]?.method ?? null,
+    },
   };
 
   const { data: scan, error } = await context.supabase

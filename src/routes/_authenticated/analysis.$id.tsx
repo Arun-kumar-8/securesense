@@ -25,7 +25,22 @@ type Result = {
   similar_cases: { id: string; title: string; type: string; description: string; similarity?: number | null; source?: string; verified?: boolean; method?: string }[];
   providers?: { provider: string; target: string; status: string; score: number; detail: string }[];
   apk?: { status: string; error?: string; file: { name: string; size: number; sha256: string }; packageName: string | null; appName: string | null; versionName: string | null; versionCode: string | null; targetSdk: string | null; permissions: string[]; dangerousPermissions: string[]; exportedComponents: { kind: string; name: string }[]; components: { kind: string }[]; signing: { v1Files: string[]; v2v3Block: boolean }; indicators: string[] };
-  pipeline: { local_score: number; ai_used: boolean; rag_matches: number; rag_method?: string | null };
+  pipeline: {
+    local_score: number;
+    ai_used: boolean;
+    ai_status?: string;
+    ai_provider?: string;
+    ai_model?: string;
+    ai_run_id?: string;
+    ai_attempts?: number;
+    ai_duration_ms?: number;
+    ai_input_tokens?: number;
+    ai_output_tokens?: number;
+    ai_total_tokens?: number;
+    ai_calls?: { agent: string; status: string; durationMs: number; attempts: number; httpStatus: number | null; failureClass?: string; inputTokens: number | null; outputTokens: number | null; totalTokens: number | null }[];
+    rag_matches: number;
+    rag_method?: string | null;
+  };
 };
 
 function Analysis() {
@@ -80,7 +95,13 @@ function Analysis() {
               <p className="mt-2 text-sm text-muted-foreground">{a.finding}</p>
             </div>
           ))}
-          <p className="px-1 font-mono text-xs text-muted-foreground">Pipeline: local={r.pipeline.local_score} · AI={r.pipeline.ai_used ? "yes" : "unavailable"} · known-scam matches={r.pipeline.rag_matches}</p>
+          <div className="space-y-1 px-1 font-mono text-xs text-muted-foreground">
+            <p>Pipeline: local={r.pipeline.local_score} · AI={r.pipeline.ai_status === "available" ? "completed" : r.pipeline.ai_status === "blocked" ? "blocked" : r.pipeline.ai_status === "error" ? "error · local fallback" : "unavailable · local fallback"} · known-scam matches={r.pipeline.rag_matches}</p>
+            <p>{r.pipeline.ai_provider ?? "Lovable AI Gateway"} · {r.pipeline.ai_model ?? "openai/gpt-6-astra"} · {r.pipeline.ai_attempts ?? 0} request attempt(s) · {r.pipeline.ai_duration_ms ?? 0} ms · {r.pipeline.ai_total_tokens ?? 0} tokens</p>
+            {r.pipeline.ai_calls?.map((call, index) => (
+              <p key={`${call.agent}-${index}`}>{call.agent}: {call.status} · {call.durationMs} ms · {call.totalTokens ?? 0} tokens{call.failureClass ? ` · ${call.failureClass}` : ""}</p>
+            ))}
+          </div>
         </TabsContent>
         <TabsContent value="evidence" className="space-y-2">
           {r.indicators.length > 0 && (

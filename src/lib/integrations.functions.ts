@@ -15,6 +15,13 @@ export const getIntegrationStatus = createServerFn({ method: "GET" }).handler(as
     console.error("AI integration status unavailable", error instanceof Error ? error.name : "unknown");
   }
   const aiStatus = has("LOVABLE_API_KEY") ? latestAi?.status ?? "not_tested" : "unavailable";
+  const services: [string, string][] = [
+    ["Google Safe Browsing", "GOOGLE_SAFE_BROWSING_KEY"],
+    ["VirusTotal", "VIRUSTOTAL_API_KEY"],
+    ["URLScan.io", "URLSCAN_API_KEY"],
+    ["AbuseIPDB", "ABUSEIPDB_API_KEY"],
+    ["Web Push", "VAPID_PRIVATE_KEY"],
+  ];
   return [
     {
       name: "AI analysis",
@@ -24,13 +31,7 @@ export const getIntegrationStatus = createServerFn({ method: "GET" }).handler(as
       detail: !has("LOVABLE_API_KEY") ? "AI analysis is not configured." : latestAi?.safe_message ?? null,
       checkedAt: latestAi?.updated_at ?? null,
     },
-    ...[
-      ["Google Safe Browsing", "GOOGLE_SAFE_BROWSING_KEY"],
-      ["VirusTotal", "VIRUSTOTAL_API_KEY"],
-      ["URLScan.io", "URLSCAN_API_KEY"],
-      ["AbuseIPDB", "ABUSEIPDB_API_KEY"],
-      ["Web Push", "VAPID_PRIVATE_KEY"],
-    ].map(([name, env]) => {
+    ...services.map(([name, env]) => {
       const available = has(env);
       return { name, available, status: available ? "available" : "unavailable", model: null, detail: null, checkedAt: null };
     }),

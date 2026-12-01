@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { AGENT_SCHEMA, hasSuccessfulAiOutput, validateStructuredOutput } from "./llm.server";
+import { AGENT_SCHEMA, hasSuccessfulAiOutput, validateStructuredOutput } from "../src/lib/agents/llm.server";
 
 describe("SecureSense AI output validation", () => {
   it("does not count retrieval embeddings as a completed risk-analysis model response", () => {

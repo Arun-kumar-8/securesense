@@ -9,6 +9,7 @@ import {
   InvalidResponseError,
   generateEmbeddings,
 } from "@lovable.dev/ai-gateway";
+import type { ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -307,12 +308,13 @@ export async function callJson<T>(opts: CallOptions): Promise<CallJsonResult<T>>
     { type: "input_text" as const, text: opts.user },
     ...(opts.image ? [{ type: "input_image" as const, image_url: opts.image, detail: "auto" as const }] : []),
   ];
+  const input: ResponsesInputItem[] = [{ role: "user", content }];
 
   try {
-    const stream = await streamResponse({
+    const stream = await streamResponse<"openai/gpt-6-astra">({
       model: MODEL,
       instructions: opts.system,
-      input: [{ role: "user", content }],
+      input,
       reasoning: { effort: "low", summary: "auto" },
       include: ["reasoning.encrypted_content"],
       text: { format: { type: "json_schema", name: opts.name, schema: opts.schema, strict: true } },
@@ -324,15 +326,13 @@ export async function callJson<T>(opts: CallOptions): Promise<CallJsonResult<T>>
     let refused = false;
     let incomplete = false;
     for await (const event of stream) {
-      const item = event as { type?: string; delta?: unknown; refusal?: unknown; response?: unknown };
-      if (item.type === "response.output_text.delta" && typeof item.delta === "string") text += item.delta;
-      if (item.type === "response.refusal.delta" || item.type === "response.refusal.done") refused = true;
-      if (item.type === "response.incomplete") incomplete = true;
-      if (item.type === "response.completed") {
-        call.usage = readUsage(item.response);
-        if (!text) text = readOutputText(item.response);
+      if (event.type === "response.output_text.delta") text += event.delta;
+      if (event.type === "response.refusal.delta" || event.type === "response.refusal.done") refused = true;
+      if (event.type === "response.incomplete") incomplete = true;
+      if (event.type === "response.completed") {
+        call.usage = readUsage(event.response);
+        if (!text) text = readOutputText(event.response);
       }
-      if (item.type === "response.failed") incomplete = true;
     }
     call.httpStatus = 200;
     call.durationMs = Date.now() - started;
